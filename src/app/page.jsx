@@ -3,7 +3,7 @@ import Matter from 'matter-js';
 import { Link } from 'react-router-dom';
 import { projects } from './projects';
 
-const topics = ['Interactive 3D worlds', 'Machine learning', 'Audio analysis', 'Browser tools'];
+const topics = ['I build browser games.', 'I design 3D worlds.', 'I make audio tools.', 'I test search algorithms.'];
 const categories = ['All', ...new Set(projects.map(p => p.category))];
 
 function Portrait() {
@@ -859,7 +859,7 @@ export default function Page() {
                 <Typewriter strings={topics} typingSpeed={52} deletingSpeed={28} delayBetweenStrings={2450} />
               </p>
               <p className="hero-description">
-                I build browser tools and games, from a city you can walk through to an island you can race across. I also experiment with search and machine learning.
+                I build web applications, interactive experiences, and tools that bring together design, data, and technology.
               </p>
               <div className="hero-actions">
                 <a href="#projects">View projects <span aria-hidden="true">↓</span></a>
