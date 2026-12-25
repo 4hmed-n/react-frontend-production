@@ -101,12 +101,102 @@ function ProjectGallery() {
   );
 }
 
-function composeEmail(event) {
-  event.preventDefault();
-  const fields = new FormData(event.currentTarget);
-  const subject = 'Portfolio message from ' + fields.get('name');
-  const body = fields.get('message') + '\n\n' + fields.get('name') + ' · ' + fields.get('email');
-  window.location.href = 'mailto:ahmednuman3044@gmail.com?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(body);
+const feedback = {
+  sent: 'Thanks! Your message was sent.',
+  invalid: 'Enter your name, a valid email address and a message.',
+  slow_down: 'Please wait 15 seconds before sending another message.',
+  inactive: 'The form is awaiting activation. Please use the email address in this section.',
+  unconfirmed: 'Delivery could not be confirmed. Your message is still here. Try again later or email me directly.',
+};
+
+function ContactForm() {
+  const [status, setStatus] = useState('');
+  const sending = status === 'sending';
+
+  async function sendMessage(event) {
+    event.preventDefault();
+    if (sending) return;
+    const form = event.currentTarget;
+    const fields = Object.fromEntries(new FormData(form));
+    if (!fields.name.trim() || !fields.message.trim()) {
+      setStatus('invalid');
+      return;
+    }
+    setStatus('sending');
+    try {
+      const response = await fetch('/api/contact', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(fields),
+        signal: AbortSignal.timeout(18000),
+      });
+      const result = await response.json();
+      if (response.ok && result.sent === true) {
+        form.reset();
+        setStatus('sent');
+      } else {
+        setStatus(['inactive', 'invalid', 'slow_down'].includes(result.error) ? result.error : 'unconfirmed');
+      }
+    } catch {
+      setStatus('unconfirmed');
+    }
+  }
+
+  return (
+    <form
+      onSubmit={sendMessage}
+      onChange={() => { if (!sending) setStatus(''); }}
+      method="post"
+      aria-busy={sending}
+      className="p-4 md:p-6 space-y-4"
+    >
+      <div className="flex items-center gap-2 text-purple-200 text-xs">
+        <p className="uppercase tracking-[0.2em]">Send a message</p>
+      </div>
+
+      <label className="space-y-2 block">
+        <span className="text-xs uppercase tracking-[0.3em] text-gray-400">Name</span>
+        <input
+          className="w-full border-b border-white/20 bg-transparent py-1.5 text-sm text-white placeholder-gray-500 focus:outline-none focus:border-cyan-300"
+          placeholder="Your name"
+          type="text"
+          name="name" autoComplete="name" readOnly={sending} required maxLength={100}
+        />
+      </label>
+
+      <label className="space-y-2 block">
+        <span className="text-xs uppercase tracking-[0.3em] text-gray-400">Email</span>
+        <input
+          className="w-full border-b border-white/20 bg-transparent py-1.5 text-sm text-white placeholder-gray-500 focus:outline-none focus:border-cyan-300"
+          placeholder="Your email"
+          type="email"
+          name="email" autoComplete="email" maxLength={254} readOnly={sending} required
+        />
+      </label>
+
+      <label className="space-y-2 block">
+        <span className="text-xs uppercase tracking-[0.3em] text-gray-400">Message</span>
+        <textarea
+          className="w-full border-b border-white/20 bg-transparent py-1.5 text-sm text-white placeholder-gray-500 focus:outline-none focus:border-cyan-300 resize-none"
+          placeholder="Your message"
+          rows="2"
+          name="message" readOnly={sending} required maxLength={1200}
+        />
+      </label>
+
+      <input type="text" name="website" hidden tabIndex={-1} autoComplete="off" />
+      <button disabled={sending}
+        type="submit"
+        className="w-full inline-flex items-center justify-center gap-2 rounded-2xl border border-cyan-400/60 bg-cyan-500/10 px-4 py-2.5 text-xs font-semibold uppercase tracking-[0.3em] text-cyan-300 hover:bg-cyan-500/20 transition-colors"
+      >
+        {sending ? 'Sending…' : 'Send message'}
+      </button>
+      <p role="status" className={`text-sm ${status === 'sent' ? 'text-emerald-300' : 'text-amber-200'}`}>
+        {feedback[status]}
+      </p>
+      <p className="text-xs text-gray-400">Your details go to Ahmed via FormSubmit.</p>
+    </form>
+  );
 }
 
 // TYPEWRITER COMPONENT
@@ -1004,7 +1094,7 @@ export default function Page() {
             <div className="flex flex-col justify-start">
               <h2 className="text-3xl md:text-4xl font-bold tracking-tight mb-6">Get in Touch</h2>
               <p className="text-gray-400 mb-8">
-                Have a project in mind or a question about my work? Send me an email.
+                Have a project in mind or a question about my work? Send me a message here.
               </p>
               
               <div className="space-y-6">
@@ -1045,48 +1135,7 @@ export default function Page() {
                 <span className="ml-3">Contact</span>
               </div>
 
-              <form onSubmit={composeEmail} className="p-4 md:p-6 space-y-4">
-                <div className="flex items-center gap-2 text-purple-200 text-xs">
-                  <p className="uppercase tracking-[0.2em]">Draft a message</p>
-                </div>
-
-                <label className="space-y-2 block">
-                  <span className="text-xs uppercase tracking-[0.3em] text-gray-400">Name</span>
-                  <input
-                    className="w-full border-b border-white/20 bg-transparent py-1.5 text-sm text-white placeholder-gray-500 focus:outline-none focus:border-cyan-300"
-                    placeholder="Your name"
-                    type="text"
-                    name="name" required maxLength={100}
-                  />
-                </label>
-
-                <label className="space-y-2 block">
-                  <span className="text-xs uppercase tracking-[0.3em] text-gray-400">Email</span>
-                  <input
-                    className="w-full border-b border-white/20 bg-transparent py-1.5 text-sm text-white placeholder-gray-500 focus:outline-none focus:border-cyan-300"
-                    placeholder="Your email"
-                    type="email"
-                    name="email" required
-                  />
-                </label>
-
-                <label className="space-y-2 block">
-                  <span className="text-xs uppercase tracking-[0.3em] text-gray-400">Message</span>
-                  <textarea
-                    className="w-full border-b border-white/20 bg-transparent py-1.5 text-sm text-white placeholder-gray-500 focus:outline-none focus:border-cyan-300 resize-none"
-                    placeholder="Your message"
-                    rows="2"
-                    name="message" required maxLength={1200}
-                  />
-                </label>
-
-                <button
-                  type="submit"
-                  className="w-full inline-flex items-center justify-center gap-2 rounded-2xl border border-cyan-400/60 bg-cyan-500/10 px-4 py-2.5 text-xs font-semibold uppercase tracking-[0.3em] text-cyan-300 hover:bg-cyan-500/20 transition-colors"
-                >
-                  Open email app
-                </button>
-              </form>
+              <ContactForm />
             </div>
           </div>
         </div>
