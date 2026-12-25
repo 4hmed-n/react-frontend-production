@@ -3,7 +3,44 @@ import Matter from 'matter-js';
 import { Link } from 'react-router-dom';
 import { projects } from './projects';
 
-const topics = ['I build browser games.', 'I design 3D worlds.', 'I make audio tools.', 'I test search algorithms.'];
+const titles = [
+  'AI Engineer',
+  'Machine Learning Engineer',
+  'Data Scientist',
+  'Data Analyst',
+  'Data Engineer',
+  'Full-Stack AI Engineer',
+  'AI Automation Engineer',
+  'Computer Vision Engineer',
+  'Frontend Developer',
+  'Backend Developer',
+  'Full-Stack Developer',
+  'Python Developer',
+  'TypeScript Developer',
+  'API Developer',
+  'Game Developer',
+  '3D Web Developer',
+  'Creative Developer',
+  'Graphics Programmer',
+  'Automation Engineer',
+  'Open Source Contributor',
+  'WebGL Developer',
+  'Real-Time Systems Developer',
+  'Data Visualization Engineer',
+  'Machine Learning Researcher',
+  'AI Application Developer',
+  'DevOps Engineer',
+];
+
+function shuffledTitles() {
+  const order = [...titles];
+  for (let i = order.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [order[i], order[j]] = [order[j], order[i]];
+  }
+  return order;
+}
+
 const categories = ['All', ...new Set(projects.map(p => p.category))];
 
 function Portrait() {
@@ -87,6 +124,21 @@ function Typewriter({
   const typingTimeoutRef = useRef(null);
   const cursorTimeoutRef = useRef(null);
 
+  // Start the first pause when the loading video actually leaves the screen.
+  const [ready, setReady] = useState(() => !document.getElementById('boot'));
+  useEffect(() => {
+    if (ready) return;
+    if (!document.getElementById('boot')) {
+      setReady(true);
+      return;
+    }
+    const observer = new MutationObserver(() => {
+      if (!document.getElementById('boot')) setReady(true);
+    });
+    observer.observe(document.body, { childList: true });
+    return () => observer.disconnect();
+  }, [ready]);
+
   // Cursor blinking effect
   useEffect(() => {
     if (reduced) return;
@@ -98,11 +150,12 @@ function Typewriter({
 
   // Typing effect
   useEffect(() => {
-    if (reduced) return;
+    if (reduced || !ready) return;
     const currentString = strings[stringIndex] || '';
     const speed = isDeleting ? deletingSpeed : typingSpeed;
     if (!isDeleting && displayText === currentString) {
       typingTimeoutRef.current = setTimeout(() => {
+        setDisplayText(currentString.slice(0, -1));
         setIsDeleting(true);
       }, delayBetweenStrings);
     } else if (isDeleting && displayText === '') {
@@ -120,7 +173,7 @@ function Typewriter({
       }, speed);
     }
     return () => clearTimeout(typingTimeoutRef.current);
-  }, [displayText, stringIndex, isDeleting, strings, typingSpeed, deletingSpeed, delayBetweenStrings]);
+  }, [ready, reduced, displayText, stringIndex, isDeleting, strings, typingSpeed, deletingSpeed, delayBetweenStrings]);
 
   return (
     <span>
@@ -774,6 +827,7 @@ function PhysicsBubbleContainer({ containerRef }) {
 }
 
 export default function Page() {
+  const [topics] = useState(shuffledTitles);
   const [showScrollTop, setShowScrollTop] = useState(false);
   const [currentSection, setCurrentSection] = useState('home');
   const currentSectionRef = useRef('home');
@@ -856,7 +910,7 @@ export default function Page() {
               <span className="hero-kicker">Hi, I'm</span>
               <h1>Muhammad <span>Ahmed</span></h1>
               <p className="hero-topic" aria-hidden="true">
-                <Typewriter strings={topics} typingSpeed={52} deletingSpeed={28} delayBetweenStrings={2450} />
+                <Typewriter strings={topics} typingSpeed={52} deletingSpeed={28} delayBetweenStrings={2500} />
               </p>
               <p className="hero-description">
                 I build web applications, interactive experiences, and tools that bring together design, data, and technology.
