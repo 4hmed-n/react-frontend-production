@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef } from 'react';
+import { sendContact } from './contact.mjs';
 import Matter from 'matter-js';
 import { Link } from 'react-router-dom';
 import { skillGroups } from './skills';
@@ -104,7 +105,7 @@ function ProjectGallery() {
 const feedback = {
   sent: 'Thanks! Your message was sent.',
   invalid: 'Enter your name, a valid email address and a message.',
-  slow_down: 'Please wait 15 seconds before sending another message.',
+  slow_down: 'Too many attempts. Please wait a few minutes before trying again.',
   inactive: 'The form is awaiting activation. Please use the email address in this section.',
   unconfirmed: 'Delivery could not be confirmed. Your message is still here. Try again later or email me directly.',
 };
@@ -118,28 +119,10 @@ function ContactForm() {
     if (sending) return;
     const form = event.currentTarget;
     const fields = Object.fromEntries(new FormData(form));
-    if (!fields.name.trim() || !fields.message.trim()) {
-      setStatus('invalid');
-      return;
-    }
     setStatus('sending');
-    try {
-      const response = await fetch('/api/contact', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(fields),
-        signal: AbortSignal.timeout(18000),
-      });
-      const result = await response.json();
-      if (response.ok && result.sent === true) {
-        form.reset();
-        setStatus('sent');
-      } else {
-        setStatus(['inactive', 'invalid', 'slow_down'].includes(result.error) ? result.error : 'unconfirmed');
-      }
-    } catch {
-      setStatus('unconfirmed');
-    }
+    const outcome = await sendContact(fields);
+    if (outcome === 'sent') form.reset();
+    setStatus(outcome);
   }
 
   return (
