@@ -199,3 +199,18 @@ section {scroll-margin-top:82px}
   *,*::after,*::before {animation:none!important;transition:none!important}
   .portrait:hover img,.project-card:hover {transform:none}
 }
+
+.skill-group[data-color="green"] {--accent:74 222 128}
+.skill-group[data-color="blue"] {--accent:96 165 250}
+.skill-group[data-color="purple"] {--accent:192 132 252}
+.skill-group[data-color="orange"] {--accent:251 146 60}
+.skill-group {color:rgb(var(--accent))}
+.skill-group button {
+  border-color:rgb(var(--accent) / .2);
+  background:linear-gradient(135deg,rgb(var(--accent) / .1),rgb(var(--accent) / .035));
+}
+.skill-group button:is(:hover,:focus-visible,[aria-pressed="true"]) {
+  border-color:rgb(var(--accent) / .65);
+  background:rgb(var(--accent) / .17);
+  box-shadow:0 5px 15px rgb(var(--accent) / .13);
+}

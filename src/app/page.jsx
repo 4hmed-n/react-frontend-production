@@ -208,13 +208,9 @@ const TechIcons = {
     </svg>
   ),
   'React': () => (
-    <svg className="w-12 h-12" viewBox="0 0 24 24" fill="#61dafb">
-      <path d="M12 13.5c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5zm8.5-1.5c0-1.77-2.76-3.22-6.5-3.67-.48-2.37-1.41-4.17-2.5-4.17s-2.02 1.8-2.5 4.17c-3.74.45-6.5 1.9-6.5 3.67s2.76 3.22 6.5 3.67c.48 2.37 1.41 4.17 2.5 4.17s2.02-1.8 2.5-4.17c3.74-.45 6.5-1.9 6.5-3.67zM11.5 5c.38 0 1.21 1.66 1.63 4-.53-.08-1.07-.13-1.63-.13-.56 0-1.1.05-1.63.13.42-2.34 1.25-4 1.63-4zm-6 7c0-.55 1.35-1.6 3.5-2.16-.13.68-.2 1.39-.2 2.16s.07 1.48.2 2.16c-2.15-.56-3.5-1.61-3.5-2.16zm1.63 4c-.42-2.34-1.25-4-1.63-4 .38 0 1.21-1.66 1.63-4 .53.08 1.07.13 1.63.13.56 0 1.1-.05 1.63-.13-.42 2.34-1.25 4-1.63 4-.53-.08-1.07-.13-1.63-.13-.56 0-1.1.05-1.63.13zm6.87 3c-.38 0-1.21-1.66-1.63-4 .53.08 1.07.13 1.63.13.56 0 1.1-.05 1.63-.13-.42 2.34-1.25 4-1.63 4zm6-7c0 .55-1.35 1.6-3.5 2.16.13-.68.2-1.39.2-2.16s-.07-1.48-.2-2.16c2.15.56 3.5 1.61 3.5 2.16z"/>
-    </svg>
-  ),
-  'Node.js': () => (
-    <svg className="w-12 h-12" viewBox="0 0 24 24" fill="#339933">
-      <path d="M12 1.85c-.27 0-.55.07-.78.2l-7.44 4.3c-.48.28-.78.8-.78 1.36v8.58c0 .56.3 1.08.78 1.36l1.95 1.12c.95.46 1.27.47 1.71.47 1.4 0 2.21-.85 2.21-2.33V8.44c0-.12-.1-.22-.22-.22H8.5c-.12 0-.22.1-.22.22v8.47c0 .66-.68 1.31-1.77.76l-2.05-1.18c-.08-.05-.13-.14-.13-.23V7.71c0-.09.05-.18.13-.23l7.44-4.29c.08-.05.18-.05.26 0l7.44 4.29c.08.05.13.14.13.23v8.58c0 .09-.05.18-.13.23l-7.44 4.29c-.08.05-.18.05-.26 0l-1.91-1.13c-.06-.03-.12-.05-.19-.03-.5.16-.6.19-1.08.31-.12.03-.31.08.07.23l2.48 1.47c.24.14.5.21.78.21s.54-.07.78-.21l7.44-4.29c.48-.28.78-.8.78-1.36V7.71c0-.56-.3-1.08-.78-1.36l-7.44-4.3c-.23-.13-.5-.2-.78-.2zM14.16 9.1c-2.02 0-2.45.93-2.45 1.71 0 .12.1.22.22.22h.93c.11 0 .2-.08.21-.19.15-.99.59-1.49 1.09-1.49.82 0 1.17.37 1.17.99 0 .45-.18.78-.95 1.01-.64.19-1.54.43-1.54 1.53v.06c0 .12.1.22.22.22h.91c.12 0 .22-.1.22-.22v-.04c0-.43.05-.65 1.04-.93.58-.17 1.37-.43 1.37-1.61 0-1.09-.91-1.71-2.44-1.71z"/>
+    <svg width="48" height="48" viewBox="-24 -24 48 48" fill="none" stroke="#61dafb" strokeWidth="2">
+      <circle r="3.5" fill="#61dafb" stroke="none" />
+      {[0, 60, 120].map(angle => <ellipse key={angle} rx="22" ry="8" transform={`rotate(${angle})`} />)}
     </svg>
   ),
   'TypeScript': () => (
@@ -222,103 +218,139 @@ const TechIcons = {
       <path d="M0 12v12h24V0H0zm19.341-.956c.61.152 1.074.423 1.501.865.221.236.549.666.575.77.008.03-1.036.73-1.668 1.123-.023.015-.115-.084-.217-.236-.31-.45-.633-.644-1.128-.678-.728-.05-1.196.331-1.192.967a.88.88 0 00.102.45c.16.331.458.53 1.39.934 1.719.74 2.454 1.227 2.911 1.92.51.773.625 2.008.278 2.926-.38.998-1.325 1.676-2.655 1.9-.411.073-1.386.062-1.828-.018-.964-.172-1.878-.648-2.442-1.273-.221-.244-.651-.88-.625-.925.011-.016.11-.077.22-.141.108-.061.511-.294.892-.515l.69-.4.145.214c.202.308.643.731.91.872.766.404 1.817.347 2.335-.118a.883.883 0 00.313-.72c0-.278-.035-.4-.18-.61-.186-.266-.567-.49-1.649-.96-1.238-.533-1.771-.864-2.259-1.39a3.165 3.165 0 01-.659-1.2c-.091-.339-.114-1.189-.042-1.531.255-1.197 1.158-2.03 2.461-2.278.423-.08 1.406-.05 1.821.053zm-5.634 1.002l.008.983H10.59v8.876H8.38v-8.876H5.258v-.964c0-.534.011-.98.026-.99.012-.016 1.913-.024 4.217-.02l4.195.012z"/>
     </svg>
   ),
-  'MongoDB': () => (
-    <svg className="w-12 h-12" viewBox="0 0 24 24" fill="#47A248">
-      <path d="M17.193 9.555c-1.264-5.58-4.252-7.414-4.573-8.115-.28-.394-.53-.954-.735-1.44-.036.495-.055.685-.523 1.184-.723.566-4.438 3.682-4.74 10.02-.282 5.912 4.27 9.435 4.888 9.884l.07.05A73.49 73.49 0 0111.91 24h.481c.114-1.032.284-2.056.51-3.07.417-.296.604-.463.85-.693a11.342 11.342 0 003.639-8.464c.01-.814-.103-1.662-.197-2.218zm-5.336 8.195s0-8.291.275-8.29c.213 0 .49 10.695.49 10.695-.381-.045-.765-1.76-.765-2.405z"/>
-    </svg>
-  ),
-  'Docker': () => (
-    <svg className="w-12 h-12" viewBox="0 0 24 24" fill="#2496ED">
-      <path d="M13.983 11.078h2.119a.186.186 0 00.186-.185V9.006a.186.186 0 00-.186-.186h-2.119a.185.185 0 00-.185.185v1.888c0 .102.083.185.185.185m-2.954-5.43h2.118a.186.186 0 00.186-.186V3.574a.186.186 0 00-.186-.185h-2.118a.185.185 0 00-.185.185v1.888c0 .102.082.185.185.185m0 2.716h2.118a.187.187 0 00.186-.186V6.29a.186.186 0 00-.186-.185h-2.118a.185.185 0 00-.185.185v1.887c0 .102.082.185.185.186m-2.93 0h2.12a.186.186 0 00.184-.186V6.29a.185.185 0 00-.185-.185H8.1a.185.185 0 00-.185.185v1.887c0 .102.083.185.185.186m-2.964 0h2.119a.186.186 0 00.185-.186V6.29a.185.185 0 00-.185-.185H5.136a.186.186 0 00-.186.185v1.887c0 .102.084.185.186.186m5.893 2.715h2.118a.186.186 0 00.186-.185V9.006a.186.186 0 00-.186-.186h-2.118a.185.185 0 00-.185.185v1.888c0 .102.082.185.185.185m-2.93 0h2.12a.185.185 0 00.184-.185V9.006a.185.185 0 00-.184-.186h-2.12a.185.185 0 00-.184.185v1.888c0 .102.083.185.185.185m-2.964 0h2.119a.185.185 0 00.185-.185V9.006a.185.185 0 00-.184-.186h-2.12a.186.186 0 00-.186.186v1.887c0 .102.084.185.186.185m-2.92 0h2.12a.185.185 0 00.184-.185V9.006a.185.185 0 00-.184-.186h-2.12a.185.185 0 00-.184.185v1.888c0 .102.082.185.185.185M23.763 9.89c-.065-.051-.672-.51-1.954-.51-.338 0-.676.03-1.01.087-.239-1.232-.894-2.184-2.016-2.832l-.34-.193-.234.348c-.37.526-.592 1.184-.642 1.9-.065.82.21 1.577.803 2.22-.448.26-1.333.648-2.517.648h-16.67c-.572 0-1.042.467-1.042 1.043 0 .956.284 1.89.852 2.783.554.868 1.349 1.48 2.365 1.827 1.6.545 3.342.817 5.174.817 1.027 0 2.055-.105 3.053-.315.959-.201 1.885-.52 2.751-.951 1.628-.812 2.99-2.045 3.937-3.562.918.016 2.03-.206 2.718-.98.297-.334.53-.735.692-1.195l.078-.268z"/>
-    </svg>
-  ),
   'Git': () => (
     <svg className="w-12 h-12" viewBox="0 0 24 24" fill="#F05032">
       <path d="M23.546 10.93L13.067.452c-.604-.603-1.582-.603-2.188 0L8.708 2.627l2.76 2.76c.645-.215 1.379-.07 1.889.441.516.515.658 1.258.438 1.9l2.658 2.66c.645-.223 1.387-.078 1.9.435.721.72.721 1.884 0 2.604-.719.719-1.881.719-2.6 0-.539-.541-.674-1.337-.404-1.996L12.86 8.955v6.525c.176.086.342.203.488.348.713.721.713 1.883 0 2.6-.719.721-1.889.721-2.609 0-.719-.719-.719-1.879 0-2.598.182-.18.387-.316.605-.406V8.835c-.217-.091-.424-.222-.605-.406-.545-.545-.676-1.342-.396-2.009L7.636 3.7.45 10.881c-.6.605-.6 1.584 0 2.189l10.48 10.477c.604.604 1.582.604 2.186 0l10.43-10.43c.605-.603.605-1.582 0-2.187"/>
     </svg>
   ),
-  'Tailwind': () => (
-    <svg className="w-12 h-12" viewBox="0 0 24 24" fill="#06B6D4">
-      <path d="M12.001,4.8c-3.2,0-5.2,1.6-6,4.8c1.2-1.6,2.6-2.2,4.2-1.8c0.913,0.228,1.565,0.89,2.288,1.624 C13.666,10.618,15.027,12,18.001,12c3.2,0,5.2-1.6,6-4.8c-1.2,1.6-2.6,2.2-4.2,1.8c-0.913-0.228-1.565-0.89-2.288-1.624 C16.337,6.182,14.976,4.8,12.001,4.8z M6.001,12c-3.2,0-5.2,1.6-6,4.8c1.2-1.6,2.6-2.2,4.2-1.8c0.913,0.228,1.565,0.89,2.288,1.624 c1.177,1.194,2.538,2.576,5.512,2.576c3.2,0,5.2-1.6,6-4.8c-1.2,1.6-2.6,2.2-4.2,1.8c-0.913-0.228-1.565-0.89-2.288-1.624 C10.337,13.382,8.976,12,6.001,12z"/>
-    </svg>
-  ),
-  'Express.js': () => (
-    <div className="text-white font-bold text-2xl">Ex</div>
-  ),
-  'Data Science': () => (
-    <div className="text-purple-400 font-bold text-xl">DS</div>
-  ),
-  'Computer Vision': () => (
-    <div className="text-indigo-300 font-bold text-lg">CV</div>
-  ),
-  'NLP': () => (
-    <div className="text-emerald-300 font-bold text-lg">NLP</div>
-  ),
-  'Deep Learning': () => (
-    <div className="text-fuchsia-300 font-bold text-lg">DL</div>
-  ),
-  'AI': () => (
-    <div className="text-pink-400 font-bold text-xl">AI</div>
-  ),
-  'DevOps': () => (
-    <svg className="w-12 h-12" viewBox="0 0 24 24" fill="none" stroke="#7dd3fc" strokeWidth="1.6">
-      <path strokeLinecap="round" strokeLinejoin="round" d="M12 9.5a2.5 2.5 0 100 5 2.5 2.5 0 000-5z" />
-      <path strokeLinecap="round" strokeLinejoin="round" d="M19.4 15a7.98 7.98 0 00.1-2 7.98 7.98 0 00-.1-2l2.1-1.6-2-3.4-2.5 1a8.1 8.1 0 00-3.4-2l-.4-2.7h-4l-.4 2.7a8.1 8.1 0 00-3.4 2l-2.5-1-2 3.4 2.1 1.6a7.98 7.98 0 00-.1 2 7.98 7.98 0 00.1 2l-2.1 1.6 2 3.4 2.5-1a8.1 8.1 0 003.4 2l.4 2.7h4l.4-2.7a8.1 8.1 0 003.4-2l2.5 1 2-3.4-2.1-1.6z" />
-    </svg>
-  ),
   'SQL': () => (
     <div className="text-cyan-400 font-bold text-2xl">SQL</div>
-  ),
-  'n8n': () => (
-    <div className="text-orange-400 font-bold text-lg">n8n</div>
-  ),
-  'MLOps': () => (
-    <div className="text-sky-400 font-bold text-sm">MLOps</div>
   ),
   'Tailwind CSS': () => (
     <svg className="w-12 h-12" viewBox="0 0 24 24" fill="#06B6D4">
       <path d="M12.001,4.8c-3.2,0-5.2,1.6-6,4.8c1.2-1.6,2.6-2.2,4.2-1.8c0.913,0.228,1.565,0.89,2.288,1.624 C13.666,10.618,15.027,12,18.001,12c3.2,0,5.2-1.6,6-4.8c-1.2,1.6-2.6,2.2-4.2,1.8c-0.913-0.228-1.565-0.89-2.288-1.624 C16.337,6.182,14.976,4.8,12.001,4.8z M6.001,12c-3.2,0-5.2,1.6-6,4.8c1.2-1.6,2.6-2.2,4.2-1.8c0.913,0.228,1.565,0.89,2.288,1.624 c1.177,1.194,2.538,2.576,5.512,2.576c3.2,0,5.2-1.6,6-4.8c-1.2,1.6-2.6,2.2-4.2,1.8c-0.913-0.228-1.565-0.89-2.288-1.624 C10.337,13.382,8.976,12,6.001,12z"/>
     </svg>
   ),
-  'ML/AI': () => (
-    <div className="text-pink-400 font-bold text-xl">AI</div>
-  ),
-  'REST API': () => (
-    <div className="text-green-400 font-bold text-lg">API</div>
-  ),
-  'FastAPI': () => (
-    <div className="text-teal-400 font-bold text-xl">⚡</div>
-  ),
-  'Firebase': () => (
-    <svg className="w-12 h-12" viewBox="0 0 24 24" fill="#FFCA28">
-      <path d="M3.89 15.672L6.255.461A.542.542 0 017.27.288l2.543 4.771zm16.794 3.692l-2.25-14.03a.54.54 0 00-.919-.295L3.316 19.365l7.856 4.427a1.621 1.621 0 001.588 0zM14.3 7.147l-1.82-3.482a.542.542 0 00-.96 0L3.53 17.984z"/>
+  'Three.js': () => (
+    <svg width="46" height="46" viewBox="0 0 48 48" fill="none" stroke="#e2e8f0" strokeWidth="1.6" strokeLinejoin="round">
+      <path d="M4 5 44 15 15 44Z M9.5 24.5 24 10 29.5 29.5Z M6.75 14.75 16.75 17.25 14 7.5 M34 12.5 26.75 19.75 36.75 22.25 M12.25 34.25 22.25 36.75 19.5 27"/>
     </svg>
   ),
-  'Postman': () => (
-    <svg className="w-12 h-12" viewBox="0 0 24 24" fill="#FF6C37">
-      <path d="M13.527.099C6.955-.744.942 3.9.099 10.473c-.843 6.572 3.8 12.584 10.373 13.428 6.573.843 12.587-3.801 13.428-10.374C24.744 6.955 20.101.943 13.527.099zm2.471 7.485a.855.855 0 00-.593.25l-4.453 4.453-.307-.307-.643-.643c4.389-4.376 5.18-4.418 5.996-3.753zm-4.863 4.861l4.44-4.44a.62.62 0 11.847.903l-4.699 4.125-.588-.588zm.33.694l-1.1.238a.06.06 0 01-.067-.032.06.06 0 01.01-.073l.645-.645.512.512zm-2.803-.459l1.172-1.172.879.878-1.979.426a.074.074 0 01-.085-.039.072.072 0 01.013-.093zm-3.646 6.058a.076.076 0 01-.069-.083.077.077 0 01.022-.046h.002l.946-.946 1.222 1.222-2.123-.147zm2.425-1.256a.228.228 0 000-.337l-1.135-1.138c-.093-.094-.102-.23-.02-.338l.717-.717 1.77 1.77-.332.76zM8.5 18.777l5.258-1.128a.558.558 0 00.347-.215l3.238-3.238c.26-.26.693-.26.953 0a.674.674 0 010 .952L13.238 20.2c-.094.094-.215.156-.347.173l-5.934.923a.613.613 0 01-.693-.465.613.613 0 01.236-.679z"/>
+  'Web Audio': () => (
+    <svg width="44" height="44" viewBox="0 0 44 44" fill="none" stroke="#67e8f9" strokeWidth="3" strokeLinecap="round">
+      <path d="M4 19v6m6-13v20m6-15v10m6-23v36m6-28v20m6-16v12m6-9v6"/>
     </svg>
   ),
+  'Next.js': () => <div className="font-bold text-xl text-white">Next</div>,
+  'WebSockets': () => <div className="font-bold text-xl text-green-300">WS</div>,
+  'Cloudflare D1': () => <div className="font-bold text-xl text-orange-300">D1</div>,
+  'glTF': () => <div className="font-bold text-xl text-lime-300">glTF</div>,
+  'NumPy': () => <div className="font-bold text-xl text-blue-300">NumPy</div>,
+  'Jupyter': () => <div className="font-bold text-lg text-orange-300">Jupyter</div>,
+  'WebGL': () => <div className="font-bold text-lg text-rose-300">WebGL</div>,
 };
 
-const MainSkills = [
-  'Data Science',
-  'Computer Vision',
-  'NLP',
-  'Deep Learning',
-  'AI',
-  'DevOps',
-  'MLOps',
-  'Python',
-  'JavaScript',
-  'FastAPI',
-  'SQL',
-  'MongoDB',
-  'Firebase',
-  'Postman',
-  'n8n',
-  'Tailwind CSS'
+const MainSkills = Object.keys(TechIcons);
+
+const skillGroups = [
+  {
+    title: 'Web development', color: 'green',
+    skills: {
+      'TypeScript': ['Repo City', 'Pitchline', 'Filebox', 'MCPScan'],
+      'JavaScript': ['Portfolio'],
+      'React': ['Pollstack', 'Portfolio'],
+      'Next.js': ['Pollstack'],
+      'Tailwind CSS': ['Portfolio'],
+      'Vite': ['Repo City', 'Portfolio'],
+      'Recharts': ['Pollstack'],
+    },
+  },
+  {
+    title: '3D, games & audio', color: 'blue',
+    skills: {
+      'Three.js': ['Repo City', 'Tinyworld', 'Seven Days', 'MeshDiet'],
+      'WebGL': ['Seven Days', 'Repo City'],
+      'Shaders': ['Repo City', 'Seven Days'],
+      'glTF': ['MeshDiet'],
+      'Mesh optimization': ['MeshDiet'],
+      'Matter.js': ['Portfolio'],
+      'Web Audio': ['Pitchline'],
+      'Pitch detection': ['Pitchline'],
+    },
+  },
+  {
+    title: 'Data, ML & search', color: 'purple',
+    skills: {
+      'Python': ['Myo-AI', 'Retrieval Lab', 'ReliaBench', 'Consolor'],
+      'NumPy': ['Retrieval Lab'],
+      'Jupyter': ['Myo-AI'],
+      'Machine learning': ['Myo-AI'],
+      'BM25': ['Retrieval Lab'],
+      'TF-IDF': ['Retrieval Lab'],
+      'Vector search': ['Retrieval Lab'],
+      'LLM evaluation': ['ReliaBench'],
+    },
+  },
+  {
+    title: 'Backend & tooling', color: 'orange',
+    skills: {
+      'WebSockets': ['Tinyworld'],
+      'Cloudflare D1': ['Pollstack'],
+      'SQL': ['Pollstack'],
+      'Web Workers': ['Filebox'],
+      'SARIF': ['MCPScan'],
+      'Git': ['Portfolio', 'Repo City'],
+      'Vitest': ['Repo City'],
+      'Playwright': ['Repo City', 'Portfolio'],
+      'Vercel': ['Portfolio'],
+    },
+  },
 ];
+
+const skillCount = skillGroups.reduce((count, group) => count + Object.keys(group.skills).length, 0);
+const projectSources = new Map(projects.map(project => [project.name, project.github]));
+projectSources.set('Portfolio', 'https://github.com/4hmed-n/react-frontend-production');
+
+function SkillGroup({ title, color, skills }) {
+  const [selected, setSelected] = useState(null);
+  const groupRef = useRef(null);
+
+  useEffect(() => {
+    if (!selected) return;
+    const group = groupRef.current;
+    const panel = group.parentElement;
+    const overflow = group.getBoundingClientRect().bottom - panel.getBoundingClientRect().bottom;
+    if (overflow > 0) panel.scrollTop += overflow + 16;
+  }, [selected]);
+  return (
+    <div ref={groupRef} className="skill-group mb-6 last:mb-0" data-color={color}>
+      <div className="flex items-center gap-2 mb-3">
+        <div className="w-1 h-4 rounded-full bg-current" />
+        <h3 className="text-xs uppercase tracking-widest font-semibold">{title}</h3>
+      </div>
+      <div className="flex flex-wrap gap-2">
+        {Object.keys(skills).map(skill => (
+          <button key={skill} type="button" aria-pressed={selected === skill}
+            onClick={() => setSelected(selected === skill ? null : skill)}
+            className="rounded-lg border px-3 py-2 text-xs font-medium text-gray-200 transition-all duration-300 hover:scale-105">
+            {skill}
+          </button>
+        ))}
+      </div>
+      <div aria-live="polite">
+        {selected && (
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1 mt-3 text-sm">
+            <span className="text-slate-300">{selected} in</span>
+            {skills[selected].map(name => (
+              <a key={name} href={projectSources.get(name)} target="_blank" rel="noopener noreferrer"
+                className="underline underline-offset-4 hover:text-white">{name}</a>
+            ))}
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
 
 // Physics-based Bubble Component using Matter.js with Soft-Body Deformation
 function PhysicsBubbleContainer({ containerRef }) {
@@ -989,15 +1021,15 @@ export default function Page() {
           <p className="text-xs uppercase tracking-widest text-blue-400">Core Technologies</p>
           <h2 className="mt-3 text-4xl md:text-5xl font-bold tracking-tighter">Main Tech Stack</h2>
           <p className="mt-4 text-gray-400 max-w-2xl mx-auto">
-            Drag the bubbles to explore the tools I use across my projects.
+            Drag the bubbles. Select a skill to see the projects that use it.
           </p>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 sm:gap-8 auto-rows-[minmax(350px,600px)]">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 sm:gap-8 grid-rows-[minmax(350px,600px)_auto] md:grid-rows-[600px]">
           {/* Left Side - Main Tech Stack with Matter.js Physics */}
           <div
             ref={techStackContainerRef}
-            className="order-1 rounded-3xl border border-white/10 bg-gradient-to-br from-slate-800/50 to-slate-900/80 backdrop-blur-xl p-4 sm:p-6 md:p-8 relative overflow-hidden h-full"
+            aria-hidden="true" className="order-1 rounded-3xl border border-white/10 bg-gradient-to-br from-slate-800/50 to-slate-900/80 backdrop-blur-xl p-4 sm:p-6 md:p-8 relative overflow-hidden h-full"
           >
             <PhysicsBubbleContainer containerRef={techStackContainerRef} />
           </div>
@@ -1012,86 +1044,10 @@ export default function Page() {
                 <div className="h-3 w-3 rounded-full bg-green-500"></div>
               </div>
               <span className="ml-4 text-xs text-gray-400">skills.config.ts</span>
-              <div className="ml-auto text-xs text-gray-500">40+ technologies</div>
+              <span className="ml-auto text-xs text-gray-400">{skillCount} skills</span>
             </div>
-            <div className="p-6 flex-1 overflow-y-auto custom-scrollbar">
-              
-              {/* Backend & Databases */}
-              <div className="mb-6">
-                <div className="flex items-center gap-2 mb-3">
-                  <div className="w-1 h-4 bg-gradient-to-b from-green-400 to-green-600 rounded-full"></div>
-                  <p className="text-xs uppercase tracking-widest text-green-400 font-semibold">Backend & Databases</p>
-                </div>
-                <div className="flex flex-wrap gap-2">
-                  {['Python', 'Node.js', 'FastAPI', 'Express.js', 'REST API', 'MongoDB', 'PostgreSQL', 'SQL', 'SQLite', 'Redis'].map((skill) => (
-                    <span
-                      key={skill}
-                      className="group relative rounded-lg bg-gradient-to-br from-green-900/20 to-green-800/10 border border-green-500/20 px-3 py-2 text-xs font-medium text-gray-200 hover:border-green-400/60 hover:bg-green-500/20 hover:scale-105 hover:shadow-lg hover:shadow-green-500/20 transition-all duration-300 cursor-pointer"
-                    >
-                      {skill}
-                      <span className="absolute -top-1 -right-1 w-2 h-2 bg-green-400 rounded-full opacity-0 group-hover:opacity-100 transition-opacity"></span>
-                    </span>
-                  ))}
-                </div>
-              </div>
-
-              {/* Frontend & UI */}
-              <div className="mb-6">
-                <div className="flex items-center gap-2 mb-3">
-                  <div className="w-1 h-4 bg-gradient-to-b from-blue-400 to-blue-600 rounded-full"></div>
-                  <p className="text-xs uppercase tracking-widest text-blue-400 font-semibold">Frontend & UI</p>
-                </div>
-                <div className="flex flex-wrap gap-2">
-                  {['React', 'TypeScript', 'JavaScript', 'React Native', 'Tailwind CSS', 'HTML5', 'CSS3', 'Expo', 'Vite'].map((skill) => (
-                    <span
-                      key={skill}
-                      className="group relative rounded-lg bg-gradient-to-br from-blue-900/20 to-blue-800/10 border border-blue-500/20 px-3 py-2 text-xs font-medium text-gray-200 hover:border-blue-400/60 hover:bg-blue-500/20 hover:scale-105 hover:shadow-lg hover:shadow-blue-500/20 transition-all duration-300 cursor-pointer"
-                    >
-                      {skill}
-                      <span className="absolute -top-1 -right-1 w-2 h-2 bg-blue-400 rounded-full opacity-0 group-hover:opacity-100 transition-opacity"></span>
-                    </span>
-                  ))}
-                </div>
-              </div>
-
-              {/* AI & Machine Learning */}
-              <div className="mb-6">
-                <div className="flex items-center gap-2 mb-3">
-                  <div className="w-1 h-4 bg-gradient-to-b from-purple-400 to-purple-600 rounded-full"></div>
-                  <p className="text-xs uppercase tracking-widest text-purple-400 font-semibold">AI & Machine Learning</p>
-                </div>
-                <div className="flex flex-wrap gap-2">
-                  {['TensorFlow', 'PyTorch', 'Scikit-learn', 'Computer Vision', 'NLP', 'Deep Learning', 'Data Science', 'Pandas', 'NumPy'].map((skill) => (
-                    <span
-                      key={skill}
-                      className="group relative rounded-lg bg-gradient-to-br from-purple-900/20 to-purple-800/10 border border-purple-500/20 px-3 py-2 text-xs font-medium text-gray-200 hover:border-purple-400/60 hover:bg-purple-500/20 hover:scale-105 hover:shadow-lg hover:shadow-purple-500/20 transition-all duration-300 cursor-pointer"
-                    >
-                      {skill}
-                      <span className="absolute -top-1 -right-1 w-2 h-2 bg-purple-400 rounded-full opacity-0 group-hover:opacity-100 transition-opacity"></span>
-                    </span>
-                  ))}
-                </div>
-              </div>
-
-              {/* DevOps & Tools */}
-              <div>
-                <div className="flex items-center gap-2 mb-3">
-                  <div className="w-1 h-4 bg-gradient-to-b from-orange-400 to-orange-600 rounded-full"></div>
-                  <p className="text-xs uppercase tracking-widest text-orange-400 font-semibold">DevOps & Tools</p>
-                </div>
-                <div className="flex flex-wrap gap-2">
-                  {['Docker', 'Git/GitHub', 'CI/CD', 'Firebase', 'Postman', 'n8n', 'AWS', 'Vercel'].map((skill) => (
-                    <span
-                      key={skill}
-                      className="group relative rounded-lg bg-gradient-to-br from-orange-900/20 to-orange-800/10 border border-orange-500/20 px-3 py-2 text-xs font-medium text-gray-200 hover:border-orange-400/60 hover:bg-orange-500/20 hover:scale-105 hover:shadow-lg hover:shadow-orange-500/20 transition-all duration-300 cursor-pointer"
-                    >
-                      {skill}
-                      <span className="absolute -top-1 -right-1 w-2 h-2 bg-orange-400 rounded-full opacity-0 group-hover:opacity-100 transition-opacity"></span>
-                    </span>
-                  ))}
-                </div>
-              </div>
-
+            <div className="p-4 sm:p-6 flex-1 md:overflow-y-auto custom-scrollbar">
+              {skillGroups.map(group => <SkillGroup key={group.title} {...group} />)}
             </div>
             </div>
           </div>
