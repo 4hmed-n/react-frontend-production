@@ -11,31 +11,66 @@
     <link rel="stylesheet" media="print" onload="this.media='all'" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&amp;family=Manrope:wght@400;500;600;700;800&amp;display=swap" />
     <style>
       body {margin:0;background:#050510;color:#eff6ff}
-      .boot {display:grid;min-height:100vh;min-height:100svh;place-content:center;justify-items:center;gap:20px;background:radial-gradient(ellipse at center,#121d39,transparent 60%);font:500 12px system-ui;letter-spacing:.18em}
-      .boot svg {width:132px;height:auto}
-      .boot-trace {stroke-dasharray:28 72;animation:loop 1.45s linear infinite}
-      @keyframes loop {to {stroke-dashoffset:-100}}
-      .boot a {color:#9adfff;letter-spacing:normal;visibility:hidden;animation:retry 0s 12s forwards}
-      @keyframes retry {to {visibility:visible}}
-      @media(prefers-reduced-motion:reduce){.boot-trace{animation:none;stroke-dasharray:none}}
+      html:has(#boot) {overflow:hidden}
+      #boot {position:fixed;inset:0;z-index:100000;display:grid;place-items:center;background:#000}
+      #boot video {width:min(100vw, 496px);height:auto;max-height:100dvh;object-fit:contain}
+      #retry:not([hidden]) {display:block;text-align:center;padding-top:45vh;color:#9adfff}
     </style>
   </head>
   <body>
     <div id="root">
-      <div class="boot" role="status">
-        <svg viewBox="0 0 140 62" fill="none" stroke-width="4" stroke-linecap="round" aria-hidden="true">
-          <defs>
-            <linearGradient id="trail"><stop stop-color="#54e0f2"/><stop offset="1" stop-color="#ac91ff"/></linearGradient>
-            <path id="orbit" pathLength="100" d="M70 31C46 1 34 5 30 5a26 26 0 1 0 0 52C60 57 80 5 110 5a26 26 0 1 1 0 52C94 57 82 45 70 31Z"/>
-          </defs>
-          <use href="#orbit" stroke="#334866"/>
-          <use class="boot-trace" href="#orbit" stroke="url(#trail)"/>
-        </svg>
-        <span>MUHAMMAD AHMED</span>
-        <a href="">Taking too long? Reload</a>
-        <noscript>Enable JavaScript to view the portfolio.</noscript>
-      </div>
+      <noscript>Enable JavaScript to view the portfolio.</noscript>
+      <a id="retry" hidden href="">Taking too long? Reload</a>
     </div>
+    <noscript><style>#boot {display:none} html:has(#boot) {overflow:auto}</style></noscript>
+    <div id="boot" role="status" aria-label="Loading portfolio">
+      <video muted playsinline width="496" height="368" aria-hidden="true"></video>
+    </div>
+    <script>
+      (() => {
+        const boot = document.getElementById('boot')
+        const root = document.getElementById('root')
+        const retry = document.getElementById('retry')
+        const video = boot.querySelector('video')
+        const reduced = matchMedia('(prefers-reduced-motion: reduce)')
+        const ready = () => !retry.isConnected
+        const observer = new MutationObserver(() => {
+          if (ready()) {
+            clearTimeout(retryTimer)
+            observer.disconnect()
+            if (played) dismiss()
+          }
+        })
+        let played = false
+        const retryTimer = setTimeout(() => {
+          dismiss()
+          retry.hidden = false
+        }, 12000)
+        const deadline = setTimeout(dismiss, 5500)
+
+        function dismiss() {
+          clearTimeout(deadline)
+          reduced.removeEventListener('change', dismiss)
+          video.pause()
+          boot.remove()
+          root.inert = false
+        }
+
+        observer.observe(root, { childList: true })
+        if (reduced.matches) return dismiss()
+        root.inert = true
+        reduced.addEventListener('change', dismiss)
+        video.onerror = dismiss
+        video.onended = () => {
+          played = true
+          if (ready()) return dismiss()
+          clearTimeout(deadline)
+          video.play().catch(dismiss)
+        }
+        video.src = '/loader.mp4'
+        video.play().catch(dismiss)
+      })()
+    </script>
     <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>
