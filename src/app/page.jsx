@@ -253,6 +253,16 @@ const TechIcons = {
 
 const MainSkills = Object.keys(TechIcons);
 
+const skillsByName = Object.assign({}, ...skillGroups.map(group => group.skills));
+const aboutSkills = [
+  { name: 'WebGL', style: 'border-blue-500/30 bg-blue-500/10 text-blue-400 hover:bg-blue-500/20 hover:border-blue-500/50 hover:text-blue-300' },
+  { name: 'Machine learning', style: 'border-purple-500/30 bg-purple-500/10 text-purple-400 hover:bg-purple-500/20 hover:border-purple-500/50 hover:text-purple-300' },
+  { name: 'NumPy', style: 'border-cyan-500/30 bg-cyan-500/10 text-cyan-400 hover:bg-cyan-500/20 hover:border-cyan-500/50 hover:text-cyan-300' },
+  { name: 'Next.js', style: 'border-green-500/30 bg-green-500/10 text-green-400 hover:bg-green-500/20 hover:border-green-500/50 hover:text-green-300' },
+  { name: 'WebSockets', style: 'border-pink-500/30 bg-pink-500/10 text-pink-400 hover:bg-pink-500/20 hover:border-pink-500/50 hover:text-pink-300' },
+  { name: 'Web Audio', style: 'border-orange-500/30 bg-orange-500/10 text-orange-400 hover:bg-orange-500/20 hover:border-orange-500/50 hover:text-orange-300' },
+];
+
 const skillCount = skillGroups.reduce((count, group) => count + Object.keys(group.skills).length, 0);
 const projectSources = new Map(projects.map(project => [project.name, project.github]));
 projectSources.set('Portfolio', 'https://github.com/4hmed-n/react-frontend-production');
@@ -910,30 +920,17 @@ export default function Page() {
               About <span className="text-blue-400">Me</span>
             </h2>
             <p className="mt-6 text-gray-300 leading-relaxed text-lg">
-              My background is in data science at KFUEIT in Pakistan. I like making things you can explore. Repo City started with a question. What would a codebase look like if you could walk through it?
+              My background is in data science at KFUEIT in Pakistan. I build web apps, multiplayer games and tools for exploring data.
             </p>
             <p className="mt-4 text-gray-400 leading-relaxed">
-              In Retrieval Lab I compare search methods on the same queries. In ReliaBench I test whether changing a question’s wording changes a model’s answer. Both projects make it easier to see where a method breaks down.
+              I used Three.js to turn codebases into walkable cities in Repo City. In Retrieval Lab, I use Python to compare search algorithms.
             </p>
             <div className="mt-8 flex flex-wrap gap-3">
-              <a href="#skills" className="rounded-2xl border border-blue-500/30 bg-blue-500/10 px-5 py-3 hover:bg-blue-500/20 hover:border-blue-500/50 transition-all duration-300 cursor-pointer group">
-                <span className="text-sm font-medium text-blue-400 group-hover:text-blue-300">Data Science</span>
-              </a>
-              <a href="#skills" className="rounded-2xl border border-purple-500/30 bg-purple-500/10 px-5 py-3 hover:bg-purple-500/20 hover:border-purple-500/50 transition-all duration-300 cursor-pointer group">
-                <span className="text-sm font-medium text-purple-400 group-hover:text-purple-300">Machine Learning</span>
-              </a>
-              <a href="#skills" className="rounded-2xl border border-cyan-500/30 bg-cyan-500/10 px-5 py-3 hover:bg-cyan-500/20 hover:border-cyan-500/50 transition-all duration-300 cursor-pointer group">
-                <span className="text-sm font-medium text-cyan-400 group-hover:text-cyan-300">Web Graphics</span>
-              </a>
-              <a href="#skills" className="rounded-2xl border border-green-500/30 bg-green-500/10 px-5 py-3 hover:bg-green-500/20 hover:border-green-500/50 transition-all duration-300 cursor-pointer group">
-                <span className="text-sm font-medium text-green-400 group-hover:text-green-300">API Development</span>
-              </a>
-              <a href="#skills" className="rounded-2xl border border-pink-500/30 bg-pink-500/10 px-5 py-3 hover:bg-pink-500/20 hover:border-pink-500/50 transition-all duration-300 cursor-pointer group">
-                <span className="text-sm font-medium text-pink-400 group-hover:text-pink-300">Deep Learning</span>
-              </a>
-              <a href="#skills" className="rounded-2xl border border-orange-500/30 bg-orange-500/10 px-5 py-3 hover:bg-orange-500/20 hover:border-orange-500/50 transition-all duration-300 cursor-pointer group">
-                <span className="text-sm font-medium text-orange-400 group-hover:text-orange-300">Audio Analysis</span>
-              </a>
+              {aboutSkills.map(({ name, style }) => (
+                <a key={name} href="#skills" className={`rounded-2xl border px-5 py-3 text-sm font-medium transition-all duration-300 ${style}`}>
+                  {name}
+                </a>
+              ))}
             </div>
           </div>
           <div className="rounded-3xl border border-white/10 bg-gradient-to-br from-slate-800/50 to-slate-900/80 backdrop-blur-xl overflow-hidden">
@@ -945,16 +942,9 @@ export default function Page() {
               </div>
               <span className="ml-4 text-xs text-gray-400">projects.js</span>
             </div>
-            <pre className="about-code"><code><span className="text-purple-300">const</span> <span className="text-sky-300">interests</span> = {'{'}{'\n'}
-              {Object.entries({
-                graphics: 'Repo City, Seven Days',
-                games: 'Tinyworld',
-                audio: 'Pitchline',
-                research: 'Retrieval Lab, ReliaBench',
-                tools: 'Filebox, MeshDiet',
-                surveys: 'Pollstack',
-              }).map(([key, value]) => (
-                <span key={key}>{'  '}{key}: <span className="text-emerald-300">"{value}"</span>,{'\n'}</span>
+            <pre className="about-code"><code><span className="text-purple-300">const</span> <span className="text-sky-300">projectsBySkill</span> = {'{'}{'\n'}
+              {aboutSkills.map(({ name }) => (
+                <span key={name}>{'  '}"{name}": <span className="text-emerald-300">"{skillsByName[name].join(', ')}"</span>,{'\n'}</span>
               ))}
               {'};'}
             </code></pre>
