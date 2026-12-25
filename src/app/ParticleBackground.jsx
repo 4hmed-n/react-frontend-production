@@ -8,7 +8,7 @@ export default function ParticleBackground() {
 
   useEffect(() => {
     const canvas = canvasRef.current;
-    if (!canvas) return;
+    if (!canvas || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
     const ctx = canvas.getContext('2d');
     let animationFrameId;
@@ -21,7 +21,7 @@ export default function ParticleBackground() {
 
     const initParticles = () => {
       particlesRef.current = [];
-      const particleCount = Math.floor((canvas.width * canvas.height) / 15000);
+      const particleCount = Math.min(100, Math.floor((canvas.width * canvas.height) / 15000));
       
       for (let i = 0; i < particleCount; i++) {
         particlesRef.current.push({

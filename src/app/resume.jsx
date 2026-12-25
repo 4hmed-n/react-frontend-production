@@ -1,120 +1,14 @@
 'use client';
 
 import React, { useRef, useState, useEffect } from 'react';
-import { Link } from 'react-router-dom';
-import html2canvas from 'html2canvas';
-import jsPDF from 'jspdf';
+import { projects as portfolio } from './projects';
 
 export default function Resume() {
   const containerRef = useRef(null);
   const resumeRef = useRef();
-  const [isDownloading, setIsDownloading] = useState(false);
   const [resumeScale, setResumeScale] = useState(1);
   const [viewportHeight, setViewportHeight] = useState('auto');
 
-  const handleDownloadPDF = async () => {
-    setIsDownloading(true);
-    const element = resumeRef.current;
-
-    // Clone resume and force a fixed desktop layout for consistent PDF on ALL devices
-    const clone = element.cloneNode(true);
-    clone.classList.add('resume-print');
-
-    // Fixed dimensions — same on every device
-    const FIXED_WIDTH = 850;
-    const CAPTURE_SCALE = 3; // High-res capture (3x = 2550px wide raster)
-
-    clone.style.cssText = `
-      width: ${FIXED_WIDTH}px !important;
-      max-width: ${FIXED_WIDTH}px !important;
-      min-width: ${FIXED_WIDTH}px !important;
-      position: fixed;
-      left: -9999px;
-      top: 0;
-      box-shadow: none;
-      transform: none !important;
-      zoom: 1 !important;
-      -webkit-text-size-adjust: 100%;
-      font-size: 16px;
-    `;
-    document.body.appendChild(clone);
-
-    // Let the browser layout the clone before capturing
-    await new Promise(r => setTimeout(r, 100));
-
-    const resumeElement = clone;
-
-    try {
-      const canvas = await html2canvas(resumeElement, {
-        scale: CAPTURE_SCALE,
-        useCORS: true,
-        logging: false,
-        backgroundColor: '#ffffff',
-        width: FIXED_WIDTH,
-        height: resumeElement.scrollHeight,
-        windowWidth: FIXED_WIDTH,
-        windowHeight: resumeElement.scrollHeight,
-        scrollX: 0,
-        scrollY: 0
-      });
-
-      const imgData = canvas.toDataURL('image/png');
-
-      // A4 dimensions in mm
-      const A4_WIDTH_MM = 210;
-      const A4_HEIGHT_MM = 297;
-
-      const pdf = new jsPDF({
-        orientation: 'portrait',
-        unit: 'mm',
-        format: 'a4'
-      });
-
-      // Scale image to fill A4 width, calculate proportional height
-      const imgAspect = canvas.height / canvas.width;
-      const pdfWidth = A4_WIDTH_MM;
-      const pdfHeight = pdfWidth * imgAspect;
-
-      // If content fits on one page
-      if (pdfHeight <= A4_HEIGHT_MM) {
-        pdf.addImage(imgData, 'PNG', 0, 0, pdfWidth, pdfHeight, undefined, 'FAST');
-      } else {
-        // Multi-page: slice the canvas into A4-height chunks
-        const pageCanvasHeight = (A4_HEIGHT_MM / pdfHeight) * canvas.height;
-        let remainingHeight = canvas.height;
-        let position = 0;
-        let page = 0;
-
-        while (remainingHeight > 0) {
-          if (page > 0) pdf.addPage();
-
-          const sliceHeight = Math.min(pageCanvasHeight, remainingHeight);
-          const pageCanvas = document.createElement('canvas');
-          pageCanvas.width = canvas.width;
-          pageCanvas.height = sliceHeight;
-          const ctx = pageCanvas.getContext('2d');
-          ctx.drawImage(canvas, 0, position, canvas.width, sliceHeight, 0, 0, canvas.width, sliceHeight);
-
-          const pageImgData = pageCanvas.toDataURL('image/png');
-          const sliceHeightMM = (sliceHeight / canvas.height) * pdfHeight;
-          pdf.addImage(pageImgData, 'PNG', 0, 0, pdfWidth, sliceHeightMM, undefined, 'FAST');
-
-          position += sliceHeight;
-          remainingHeight -= sliceHeight;
-          page++;
-        }
-      }
-
-      pdf.save('Muhammad_Ahmed_Resume.pdf');
-    } catch (error) {
-      console.error('PDF download failed:', error);
-    } finally {
-      if (clone && clone.parentNode) {
-        clone.parentNode.removeChild(clone);
-      }
-      setIsDownloading(false);
-    }
-  };
 
   const personalInfo = {
     name: 'Muhammad Ahmed',
@@ -155,28 +49,8 @@ export default function Resume() {
     }
   ];
 
-  const projects = [
-    {
-      name: 'Nebula Studio',
-      type: 'Brand Experience',
-      description: 'Motion-driven landing experience with immersive UI and polished interaction design.'
-    },
-    {
-      name: 'Orbit Commerce',
-      type: 'E-commerce Platform',
-      description: 'High-conversion storefront with responsive UX and scalable architecture.'
-    },
-    {
-      name: 'Lumen Labs',
-      type: 'Product Showcase',
-      description: 'Product-led storytelling with dynamic visuals and modern design system.'
-    },
-    {
-      name: 'Myo AI',
-      type: 'Multimodal Fusion Framework',
-      description: 'Myo AI is a multimodal fusion framework for advanced cardiovascular risk stratification. It integrates imaging, clinical, and biosignal data using deep learning to provide accurate, explainable risk predictions for heart disease. Built for clinicians and researchers, Myo AI enables seamless analysis and visualization of complex patient data. [Live Demo](https://myo-ai.streamlit.app) | [GitHub](https://github.com/4hmed-n/Myo-AI)'
-    }
-  ];
+  const projects = portfolio.filter(p => ['repo-city', 'retrieval-lab', 'tinyworld', 'Myo-AI'].includes(p.slug));
+
 
   const education = [
     {
@@ -194,7 +68,6 @@ export default function Resume() {
   ];
 
   useEffect(() => {
-    if (isDownloading) return;
 
     const updateScale = () => {
       if (!containerRef.current || !resumeRef.current) return;
@@ -207,16 +80,20 @@ export default function Resume() {
     };
 
     updateScale();
+
+    const observer = new ResizeObserver(updateScale);
+    observer.observe(resumeRef.current);
     window.addEventListener('resize', updateScale);
-    return () => window.removeEventListener('resize', updateScale);
-  }, [isDownloading]);
+    return () => {
+      observer.disconnect();
+      window.removeEventListener('resize', updateScale);
+    };
+  }, []);
 
   return (
     <div
       ref={containerRef}
-      className={`resume-section-wrapper min-h-screen bg-transparent resume-page ${
-        isDownloading ? 'py-0 px-0 sm:px-0 bg-white resume-print' : ''
-      }`}
+      className="resume-section-wrapper min-h-screen bg-transparent resume-page"
       style={{
         width: '100%',
         maxWidth: '100vw',
@@ -225,28 +102,28 @@ export default function Resume() {
         flexDirection: 'column',
         alignItems: 'center',
         overflow: 'hidden',
-        padding: '40px 0'
+        padding: '110px 0 40px'
       }}
     >
       <div
         className="resume-viewport"
-        style={!isDownloading ? { 
+        style={{
           width: `${850 * resumeScale}px`,
           height: viewportHeight, 
           overflow: 'hidden',
           margin: '0 auto'
-        } : undefined}
+        }}
       >
         <div
           id="resume-scaler"
           className="bg-white shadow-2xl resume-container"
           ref={resumeRef}
           data-resume-root
-          style={!isDownloading ? { 
+          style={{
             width: '850px',
             transform: `scale(${resumeScale})`, 
             transformOrigin: 'top left' 
-          } : { width: '850px' }}
+          }}
         >
             <div className="flex flex-row resume-layout">
           {/* Left Sidebar */}
@@ -255,7 +132,7 @@ export default function Resume() {
             <div className="mb-8">
               <div className="w-32 h-32 rounded-full overflow-hidden shadow-lg border-4 border-cyan-300">
                 <img 
-                  src="/images/profile.jpg" 
+                  src="/images/portrait.webp"
                   alt="Muhammad Ahmed" 
                   className="w-full h-full object-cover"
                   onError={(e) => {
@@ -343,10 +220,10 @@ export default function Resume() {
                 <div className="flex-1 items-start text-left">
                   <h1 className="text-4xl font-bold text-slate-900 mb-2 resume-name">{personalInfo.name}</h1>
                   <p className="text-lg text-cyan-600 font-semibold resume-title">
-                    Full-Stack AI Engineer | Data Scientist
+                    Data Science · Machine Learning · Interactive Graphics
                   </p>
                   <p className="text-sm text-gray-600 mt-3 leading-relaxed">
-                    Bridging the gap between intelligent systems and elegant user experiences. I architect scalable full-stack solutions powered by machine learning, transforming complex data into intuitive, production-ready applications that drive real-world impact.
+                    My projects span search evaluation, audio analysis, multiplayer browser games and interactive visualizations. I work primarily in Python and TypeScript.
                   </p>
                   <div className="flex flex-wrap justify-start gap-4 text-sm text-gray-600 mt-4">
                     <span>📍 {personalInfo.location}</span>

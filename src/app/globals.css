@@ -103,9 +103,7 @@ html {
 }
 
 /* ─── SECTION 5: Custom cursor — hide system cursor everywhere ───────────────── */
-*, *::before, *::after {
-  cursor: none !important;
-}
+@media(hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){body:has(#custom-cursor) *{cursor:none!important}}
 
 /* ─── SECTION 2: Hero glassmorphism card — wide cinematic ────────────────────── */
 .hero-glass-card {
@@ -133,105 +131,6 @@ html {
   }
 }
 
-/* ─── SECTION 4: Glitch frame — SVG overlay ──────────────────────────────────── */
-.glitch-frame-wrapper {
-  position: relative;
-  display: inline-block;
-  border-radius: 50%;
-  overflow: visible;
-}
-
-.glitch-frame-wrapper .profile-pic {
-  display: block;
-  border-radius: 50%;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  transition: filter 0.1s ease;
-}
-
-.glitch-frame-svg {
-  position: absolute;
-  top: -6px;
-  left: -6px;
-  width: calc(100% + 12px);
-  height: calc(100% + 12px);
-  pointer-events: none;
-  overflow: visible;
-}
-
-/* Idle state for frame circles */
-.glitch-frame-svg .frame-cyan,
-.glitch-frame-svg .frame-magenta {
-  transition: opacity 0.15s ease, transform 0.08s ease;
-}
-
-/* Profile picture glitch animation on hover */
-@keyframes picGlitch {
-  0%, 100% {
-    filter: none;
-    clip-path: none;
-  }
-  7% {
-    filter: hue-rotate(90deg) saturate(200%);
-    transform: translate(-3px, 0);
-  }
-  14% {
-    filter: none;
-    transform: none;
-  }
-  21% {
-    clip-path: polygon(0 15%, 100% 15%, 100% 30%, 0 30%);
-    transform: translate(4px, 0);
-    filter: hue-rotate(-90deg);
-  }
-  22% {
-    clip-path: none;
-    transform: none;
-    filter: none;
-  }
-  35% {
-    transform: translate(-2px, 2px);
-    filter: brightness(1.3) contrast(1.2);
-  }
-  36% { transform: none; filter: none; }
-}
-
-.glitch-frame-wrapper.is-glitching .profile-pic {
-  animation: picGlitch 0.4s linear infinite;
-}
-
-/* Red channel overlay on hover */
-.glitch-frame-wrapper.is-glitching .glitch-red-overlay {
-  opacity: 0.15;
-  transform: translate(4px, -2px);
-}
-
-.glitch-red-overlay {
-  position: absolute;
-  inset: 0;
-  border-radius: 50%;
-  background: rgba(255, 0, 80, 0.3);
-  mix-blend-mode: screen;
-  opacity: 0;
-  transform: translate(0, 0);
-  pointer-events: none;
-  transition: opacity 0.15s ease, transform 0.15s ease;
-}
-
-/* Profile picture container sizing — responsive */
-.glitch-pic-container {
-  width: min(280px, 85vw);
-  aspect-ratio: 1;
-  position: relative;
-}
-
-@media (min-width: 768px) {
-  .glitch-pic-container {
-    width: 256px;
-  }
-}
-
 /* ─── Scroll reveal initial state ────────────────────────────────────────────── */
 .reveal-init {
   opacity: 0;
@@ -244,36 +143,58 @@ html {
   transform: translateY(0) !important;
 }
 
-/* ─── 3D tilt card shine overlay ─────────────────────────────────────────────── */
-.card-shine {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  border-radius: inherit;
-  z-index: 2;
+section {scroll-margin-top:82px}
+.hero-layout {display:grid;grid-template-columns:1.3fr 1fr;align-items:center;gap:36px}
+.hero-glass-card {padding:clamp(36px,5vw,76px);border-radius:28px;box-shadow:0 28px 90px #03061744}
+.hero-kicker {font-size:1.24rem;color:#bfd2ea}
+.hero-intro h1 {font-size:clamp(38px,4.45vw,68px);line-height:1.08;font-weight:800;word-spacing:.08em;letter-spacing:-.045em;margin:10px 0 18px}
+.hero-intro h1 span {color:#7dc4ff}
+.hero-topic {font-size:clamp(19px,2vw,29px);line-height:1.4;min-height:1.4em;color:#8bddff;font-family:var(--font-display);font-weight:500}
+.hero-description {font-size:clamp(16px,1.25vw,18px);line-height:1.75;max-width:52ch;color:#bcc6db;margin-top:20px}
+.hero-actions,.project-actions,.project-filters {display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.hero-actions {margin-top:30px}
+.hero-actions a,.more-work,.project-filters button,.project-actions a {border:1px solid #afc9ff38;border-radius:50px;padding:13px 21px;color:#e8efff;font-weight:600;font-size:14px;transition:background .25s,border-color .25s}
+.hero-actions a:first-child {background:#2863ce;border-color:#5396fa;color:white}
+.hero-actions span {margin-left:8px}
+.hero-actions a:hover,.more-work:hover,.project-actions a:hover,.project-filters button:hover {background:#345b9a66;border-color:#80cfff}
+.portrait {width:min(100%,324px);aspect-ratio:1;justify-self:center;position:relative;border-radius:50%;padding:2px;background:linear-gradient(135deg,#8ee7fc,#567caa45 48%,#b39aff);box-shadow:0 25px 65px #060b285e,0 0 80px #6475ec29;transition:box-shadow .6s}
+.portrait-crop {display:grid;place-items:center;overflow:hidden;border-radius:50%;height:100%;border:7px solid #131c33;background:radial-gradient(ellipse at 55% 35%,#617f9f,#233654 70%);font:600 52px var(--font-display)}
+.portrait img {display:block;width:100%;height:100%;object-fit:cover;transition:transform .75s cubic-bezier(.2,.7,.2,1)}
+@media(hover:hover) {
+  .portrait:hover {box-shadow:0 24px 60px #060b285e,0 0 75px #5ba9ff45}
+  .portrait:hover img {transform:scale(1.035)}
+  .project-card:hover {transform:translateY(-4px);border-color:var(--accent)}
 }
-
-/* ─── Loader fade / content reveal ───────────────────────────────────────────── */
-.site-content-hidden {
-  visibility: hidden;
-  opacity: 0;
+.about-code {padding:24px;line-height:2.1;color:#c4d3e8;white-space:pre-wrap;overflow-wrap:anywhere;font-size:clamp(12px,1.08vw,15px)}
+.project-filters {justify-content:center;margin:30px auto 36px;gap:8px}
+.project-filters button,.project-actions a {padding:10px 15px;font-size:13px}
+.project-filters button[aria-pressed=true] {background:#23427a;color:white;border-color:#81b6ff}
+.project-card {--accent:#87bfff;display:flex;flex-direction:column;padding:clamp(20px,2vw,30px);border-radius:24px;border:1px solid #ffffff20;background:linear-gradient(140deg,#18243ae3,#0c1021eb);transition:transform .3s,border-color .35s}
+.project-card[data-type="Data & AI"] {--accent:#c0a6ff}
+.project-card[data-type="Browser tools"] {--accent:#71e6d3}
+.project-card[data-type="Developer tools"] {--accent:#ffc890}
+.project-meta {font:500 12px/1.6 ui-monospace,Consolas,monospace;color:var(--accent);margin-bottom:20px}
+.project-card p {margin-bottom:26px}
+.project-actions {margin-top:auto;gap:8px}
+.project-actions a:first-child {color:var(--accent);border-color:color-mix(in srgb,var(--accent) 40%,transparent);background:color-mix(in srgb,var(--accent) 8%,transparent)}
+.more-work {display:block;margin:32px auto 0}
+:focus-visible {outline:2px solid #8fdcff;outline-offset:4px}
+@media(min-width:768px) and (max-width:1050px){.navbar-pill{width:95vw}.hero-layout{gap:24px}.hero-actions a{padding:12px 16px}}
+@media(max-width:767px){
+  .hero-glass-card {padding:30px 18px}
+  .hero-layout {grid-template-columns:1fr;gap:24px;text-align:center}
+  .portrait {grid-row:1;width:min(52vw,218px)}
+  .hero-kicker {font-size:16px}
+  .hero-intro h1 {font-size:clamp(29px,7.9vw,42px);margin:6px 0 10px}
+  .hero-description {margin:14px auto 0;font-size:15px;line-height:1.6}
+  .hero-actions {justify-content:center;gap:8px;margin-top:22px}
+  .hero-actions a {font-size:13px;padding:12px}
+  .hero-actions span {display:none}
+  .about-code {padding:16px}
+  .project-filters button {padding:9px 13px}
 }
-
-.site-content-visible {
-  visibility: visible;
-  opacity: 1;
-  transition: opacity 0.4s ease;
-}
-
-/* ─── prefers-reduced-motion ─────────────────────────────────────────────────── */
-@media (prefers-reduced-motion: reduce) {
-  .glitch-frame-wrapper.is-glitching .profile-pic {
-    animation: none;
-  }
-  .reveal-init {
-    transition: none;
-  }
-  .navbar-pill {
-    transition: none;
-  }
+@media(prefers-reduced-motion:reduce) {
+  html {scroll-behavior:auto}
+  *,*::after,*::before {animation:none!important;transition:none!important}
+  .portrait:hover img,.project-card:hover {transform:none}
 }

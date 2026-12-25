@@ -1,102 +1,75 @@
-// --- MyoAICard Sub-Component ---
-function MyoAICard({ project }) {
-  const [hovered, setHovered] = useState(false);
-  const [dropdownOpen, setDropdownOpen] = useState(false);
+import { useState, useEffect, useRef } from 'react';
+import Matter from 'matter-js';
+import { Link } from 'react-router-dom';
+import { projects } from './projects';
+
+const topics = ['Interactive 3D worlds', 'Machine learning', 'Audio analysis', 'Browser tools'];
+const categories = ['All', ...new Set(projects.map(p => p.category))];
+
+function Portrait() {
+  const [failed, setFailed] = useState(false);
   return (
-    <div
-      className="relative"
-      style={{
-        transition: 'height 0.35s cubic-bezier(.4,2,.6,1)',
-        height: dropdownOpen ? 900 : (hovered ? 700 : 370),
-        overflow: 'hidden',
-        borderRadius: '1.5rem' // 24px, matches Tailwind rounded-3xl
-      }}
-    >
-      {/* Absolute overlay card */}
-      <div
-        className={`absolute inset-0 rounded-[2rem] border border-white/10 bg-[#0a0a1a] p-6 backdrop-blur-xl flex flex-col transition-all duration-300 ${hovered || dropdownOpen ? 'z-50 shadow-2xl scale-[1.04]' : ''}`}
-        style={{
-          minHeight: dropdownOpen ? 620 : (hovered ? 680 : 350),
-          transition: 'min-height 0.35s cubic-bezier(.4,2,.6,1)',
-          overflow: 'hidden'
-        }}
-        onMouseEnter={() => setHovered(true)}
-        onMouseLeave={() => { if (!dropdownOpen) setHovered(false); }}
-      >
-        {project.image && (
-          <img 
-            src={project.image} 
-            alt={project.title + ' screenshot'} 
-            className="h-48 w-full object-cover rounded-2xl border border-cyan-400/40 shadow transition-all duration-300"
-            style={{
-              marginBottom: hovered || dropdownOpen ? '1rem' : '1rem', // keep margin consistent
-              transform: hovered || dropdownOpen ? 'scale(1.04)' : 'scale(1)', // only scale, no translateY
-            }}
-          />
+    <div className="portrait">
+      <div className="portrait-crop">
+        {failed ? <span aria-label="Muhammad Ahmed">MA</span> : (
+          <img src="/images/portrait.webp" alt="Muhammad Ahmed" width="720" height="720"
+            decoding="async" fetchpriority="high" onError={() => setFailed(true)} />
         )}
-        <h3 className="text-2xl font-bold tracking-tight mt-2">{project.title}</h3>
-        <p className="mt-2 text-sm uppercase tracking-widest text-gray-400">{project.type}</p>
-        {/* Description: only visible on hover, between subtitle and buttons */}
-        <div className={`overflow-hidden transition-all duration-500 ease-in-out ${hovered || dropdownOpen ? 'max-h-[200px] opacity-100' : 'max-h-0 opacity-0'}`}> 
-          <div className="text-gray-400 text-sm leading-relaxed">
-            A Multimodal Fusion Framework for advanced cardiovascular risk stratification. It integrates imaging, clinical, and biosignal data using deep learning to provide accurate, explainable risk predictions for heart disease. Built for clinicians and researchers, Myo AI enables seamless analysis and visualization of complex patient data.
-          </div>
-        </div>
-        {/* Buttons: always visible, inside card boundary */}
-        <div className="mt-6 flex gap-3 w-full">
-          <a href={project.github} target="_blank" rel="noopener noreferrer" className="flex-1 px-3 py-2 rounded-full border border-blue-500 text-blue-500 font-semibold text-xs uppercase tracking-widest hover:bg-blue-500 hover:text-white transition-colors shadow text-center">
-            View on GitHub
-          </a>
-          <a href={project.live} target="_blank" rel="noopener noreferrer" className="flex-1 px-3 py-2 rounded-full bg-blue-500 text-white font-semibold text-xs uppercase tracking-widest hover:bg-blue-600 transition-colors shadow text-center">
-            Live Demo
-          </a>
-        </div>
-        {/* Divider and Accordion toggle: only visible on hover */}
-        <div className={`transition-all duration-300 ${hovered || dropdownOpen ? 'opacity-100 mt-2' : 'opacity-0 max-h-0 mt-0 pointer-events-none'}`}>
-          <div className="border-t border-white/10 my-2" />
-          <button
-            className="flex items-center text-blue-400 hover:text-blue-300 focus:outline-none mt-2"
-            onClick={() => setDropdownOpen((v) => !v)}
-            type="button"
-            aria-label="Toggle Project Details"
-          >
-            <svg
-              className={`transition-transform duration-300 w-6 h-6 ${dropdownOpen ? 'rotate-90' : 'rotate-0'}`}
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-              viewBox="0 0 24 24"
-            >
-              <path strokeLinecap="round" strokeLinejoin="round" d="M9 5l7 7-7 7" />
-            </svg>
-          </button>
-          {/* Dropdown content: always inside card boundary, smooth transition */}
-          <div className={`transition-all duration-300 overflow-hidden ${dropdownOpen ? 'max-h-[340px] opacity-100 mt-2' : 'max-h-0 opacity-0 mt-0'}`} style={{width: '100%'}}>
-            <div className="space-y-2">
-              <div>
-                <span className="inline-block text-blue-400 font-bold text-sm mr-2">↓ Purpose</span>
-                <span className="text-xs text-blue-100">Enable clinicians to predict cardiovascular risk using all available data modalities.</span>
-              </div>
-              <div>
-                <span className="inline-block text-blue-400 font-bold text-sm mr-2">↓ Focus</span>
-                <span className="text-xs text-blue-100">Multimodal fusion (ECG, imaging, clinical) with explainable AI.</span>
-              </div>
-              <div>
-                <span className="inline-block text-blue-400 font-bold text-sm mr-2">↓ Goal</span>
-                <span className="text-xs text-blue-100">Improve patient outcomes with transparent, actionable risk scores.</span>
-              </div>
-            </div>
-          </div>
-        </div>
-        {/* ...existing code... */}
       </div>
     </div>
   );
 }
-'use client';
-import { useState, useEffect, useRef, useCallback } from 'react';
-import Matter from 'matter-js';
-import LoadingScreen from './InfinityLoader';
+
+function ProjectGallery() {
+  const [category, setCategory] = useState('All');
+  const [expanded, setExpanded] = useState(false);
+  const matches = projects.filter(p => category === 'All' || p.category === category);
+  const shown = expanded ? matches : matches.slice(0, 6);
+  return (
+    <section id="projects" className="mx-auto max-w-7xl px-4 sm:px-6 md:px-20 py-16 sm:py-20">
+      <div className="text-center">
+        <p className="text-xs uppercase tracking-widest text-blue-400">Selected work</p>
+        <h2 className="mt-3 text-4xl md:text-5xl font-bold tracking-tighter">Projects</h2>
+      </div>
+      <div className="project-filters" role="group" aria-label="Filter projects">
+        {categories.map(name => (
+          <button key={name} type="button" aria-pressed={category === name}
+            onClick={() => { setCategory(name); setExpanded(false); }}>{name}</button>
+        ))}
+      </div>
+      <p className="sr-only" role="status">{shown.length} projects shown</p>
+      <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+        {shown.map(project => (
+          <article className="project-card" key={project.slug} data-type={project.category}>
+            <div className="project-meta">{project.type}</div>
+            <h3 className="text-2xl font-bold tracking-tight">{project.name}</h3>
+            <p className="mt-3 text-slate-300 text-sm leading-relaxed">{project.description}</p>
+            <div className="project-actions">
+              <a href={project.live} target="_blank" rel="noopener noreferrer"
+                aria-label={project.action + ' — ' + project.name}>{project.action} <span aria-hidden="true">↗</span></a>
+              <a href={project.github} target="_blank" rel="noopener noreferrer"
+                aria-label={project.name + ' on GitHub'}>GitHub</a>
+            </div>
+          </article>
+        ))}
+      </div>
+      {matches.length > 6 && (
+        <button className="more-work" aria-expanded={expanded} onClick={() => {
+          setExpanded(!expanded);
+          if (expanded) document.getElementById('projects').scrollIntoView();
+        }}>{expanded ? 'Show fewer projects' : 'Show all ' + projects.length + ' projects'}</button>
+      )}
+    </section>
+  );
+}
+
+function composeEmail(event) {
+  event.preventDefault();
+  const fields = new FormData(event.currentTarget);
+  const subject = 'Portfolio message from ' + fields.get('name');
+  const body = fields.get('message') + '\n\n' + fields.get('name') + ' · ' + fields.get('email');
+  window.location.href = 'mailto:ahmednuman3044@gmail.com?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(body);
+}
 
 // TYPEWRITER COMPONENT
 function Typewriter({ 
@@ -106,7 +79,8 @@ function Typewriter({
   delayBetweenStrings = 2000,
   cursorColor = '#38bdf8'
 }) {
-  const [displayText, setDisplayText] = useState('');
+  const [reduced] = useState(() => window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  const [displayText, setDisplayText] = useState(strings[0]);
   const [stringIndex, setStringIndex] = useState(0);
   const [isDeleting, setIsDeleting] = useState(false);
   const [cursorVisible, setCursorVisible] = useState(true);
@@ -115,6 +89,7 @@ function Typewriter({
 
   // Cursor blinking effect
   useEffect(() => {
+    if (reduced) return;
     cursorTimeoutRef.current = setInterval(() => {
       setCursorVisible(prev => !prev);
     }, 500);
@@ -123,6 +98,7 @@ function Typewriter({
 
   // Typing effect
   useEffect(() => {
+    if (reduced) return;
     const currentString = strings[stringIndex] || '';
     const speed = isDeleting ? deletingSpeed : typingSpeed;
     if (!isDeleting && displayText === currentString) {
@@ -151,7 +127,7 @@ function Typewriter({
       {displayText}
       <span style={{
         color: cursorColor,
-        opacity: cursorVisible ? 1 : 0,
+        opacity: cursorVisible && !reduced ? 1 : 0,
         transition: 'opacity 0.1s',
         marginLeft: '2px'
       }}>
@@ -216,9 +192,6 @@ const TechIcons = {
   'Express.js': () => (
     <div className="text-white font-bold text-2xl">Ex</div>
   ),
-  'SQL': () => (
-    <div className="text-cyan-400 font-bold text-2xl">SQL</div>
-  ),
   'Data Science': () => (
     <div className="text-purple-400 font-bold text-xl">DS</div>
   ),
@@ -242,22 +215,6 @@ const TechIcons = {
   ),
   'SQL': () => (
     <div className="text-cyan-400 font-bold text-2xl">SQL</div>
-  ),
-  'FastAPI': () => (
-    <svg className="w-12 h-12" viewBox="0 0 48 48" fill="none">
-      <circle cx="24" cy="24" r="18" stroke="#14b8a6" strokeWidth="2" />
-      <text x="24" y="28" textAnchor="middle" fontSize="9" fill="#5eead4" fontWeight="700">API</text>
-    </svg>
-  ),
-  'Firebase': () => (
-    <svg className="w-12 h-12" viewBox="0 0 24 24" fill="#FFCA28">
-      <path d="M3.89 15.672L6.255.461A.542.542 0 017.27.288l2.543 4.771zm16.794 3.692l-2.25-14.03a.54.54 0 00-.919-.295L3.316 19.365l7.856 4.427a1.621 1.621 0 001.588 0zM14.3 7.147l-1.82-3.482a.542.542 0 00-.96 0L3.53 17.984z"/>
-    </svg>
-  ),
-  'Postman': () => (
-    <svg className="w-12 h-12" viewBox="0 0 24 24" fill="#FF6C37">
-      <path d="M13.527.099C6.955-.744.942 3.9.099 10.473c-.843 6.572 3.8 12.584 10.373 13.428 6.573.843 12.587-3.801 13.428-10.374C24.744 6.955 20.101.943 13.527.099zm2.471 7.485a.855.855 0 00-.593.25l-4.453 4.453-.307-.307-.643-.643c4.389-4.376 5.18-4.418 5.996-3.753zm-4.863 4.861l4.44-4.44a.62.62 0 11.847.903l-4.699 4.125-.588-.588zm.33.694l-1.1.238a.06.06 0 01-.067-.032.06.06 0 01.01-.073l.645-.645.512.512zm-2.803-.459l1.172-1.172.879.878-1.979.426a.074.074 0 01-.085-.039.072.072 0 01.013-.093zm-3.646 6.058a.076.076 0 01-.069-.083.077.077 0 01.022-.046h.002l.946-.946 1.222 1.222-2.123-.147zm2.425-1.256a.228.228 0 000-.337l-1.135-1.138c-.093-.094-.102-.23-.02-.338l.717-.717 1.77 1.77-.332.76zM8.5 18.777l5.258-1.128a.558.558 0 00.347-.215l3.238-3.238c.26-.26.693-.26.953 0a.674.674 0 010 .952L13.238 20.2c-.094.094-.215.156-.347.173l-5.934.923a.613.613 0 01-.693-.465.613.613 0 01.236-.679z"/>
-    </svg>
   ),
   'n8n': () => (
     <div className="text-orange-400 font-bold text-lg">n8n</div>
@@ -311,7 +268,7 @@ const MainSkills = [
 ];
 
 // Physics-based Bubble Component using Matter.js with Soft-Body Deformation
-function PhysicsBubbleContainer({ containerRef, isLoading }) {
+function PhysicsBubbleContainer({ containerRef }) {
   const sceneRef = useRef(null);
   const canvasRef = useRef(null);
   const engineRef = useRef(null);
@@ -374,8 +331,6 @@ function PhysicsBubbleContainer({ containerRef, isLoading }) {
     const engine = Engine.create();
     engine.world.gravity.y = 0;
     engine.world.gravity.x = 0;
-    // Start paused; timeScale is controlled separately via the isLoading useEffect
-    engine.timing.timeScale = 0;
 
     // Rock solid ball physics - high precision
     engine.positionIterations = 12;
@@ -682,8 +637,13 @@ function PhysicsBubbleContainer({ containerRef, isLoading }) {
       isRunningRef.current = false;
     };
 
-    // Always start engine (timeScale=0 keeps physics frozen during loading)
-    startEngine();
+
+    // Suspend both physics and painting outside the visible section.
+    const visibility = new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting) startEngine();
+      else stopEngine();
+    }, { rootMargin: '160px' });
+    visibility.observe(containerRef.current);
 
     // Track mouse position in ref — hover detection happens in rAF loop above
     const handleMouseMove = (e) => {
@@ -749,6 +709,7 @@ function PhysicsBubbleContainer({ containerRef, isLoading }) {
     // Cleanup
     return () => {
       window.removeEventListener('resize', handleCanvasResize);
+      visibility.disconnect();
       stopEngine();
       World.clear(engine.world);
       Engine.clear(engine);
@@ -758,13 +719,6 @@ function PhysicsBubbleContainer({ containerRef, isLoading }) {
     };
   }, [containerRef, containerSize.width, containerSize.height]);
 
-  useEffect(() => {
-    if (!engineRef.current) return;
-    if (!isLoading) {
-      // Un-pause the engine smoothly after loader dismisses
-      engineRef.current.timing.timeScale = 1;
-    }
-  }, [isLoading]);
 
 
   // Scale icons proportionally to ball size (base: 48px icon at 45px radius)
@@ -820,109 +774,10 @@ function PhysicsBubbleContainer({ containerRef, isLoading }) {
 }
 
 export default function Page() {
-  const [isLoading, setIsLoading] = useState(true);
-  const [loaderFadeDone, setLoaderFadeDone] = useState(false);
   const [showScrollTop, setShowScrollTop] = useState(false);
   const [currentSection, setCurrentSection] = useState('home');
   const currentSectionRef = useRef('home');
   const techStackContainerRef = useRef(null);
-  const glitchWrapperRef = useRef(null);
-  const glitchCycleRef = useRef(null);
-  const isHoveringRef = useRef(false);
-  const [hoveredProject, setHoveredProject] = useState(null);
-  const [expandedDetails, setExpandedDetails] = useState({});
-  const projects = [
-    {
-      title: 'Myo AI',
-      type: 'Multimodal Fusion Framework',
-      color: 'from-blue-600 to-cyan-400',
-      github: 'https://github.com/4hmed-n/Myo-AI',
-      live: 'https://myo-ai.streamlit.app',
-      image: '/images/MYO-AI.jpg',
-      description: (
-        <>
-          <div className="mt-4 space-y-2">
-            <div>
-              <span className="inline-block text-blue-400 font-bold text-sm mr-2">↓ Purpose</span>
-              <span className="text-xs text-blue-100">Enable clinicians to predict cardiovascular risk using all available data modalities.</span>
-            </div>
-            <div>
-              <span className="inline-block text-blue-400 font-bold text-sm mr-2">↓ Focus</span>
-              <span className="text-xs text-blue-100">Multimodal fusion (ECG, imaging, clinical) with explainable AI.</span>
-            </div>
-            <div>
-              <span className="inline-block text-blue-400 font-bold text-sm mr-2">↓ Goal</span>
-              <span className="text-xs text-blue-100">Improve patient outcomes with transparent, actionable risk scores.</span>
-            </div>
-          </div>
-        </>
-      ),
-    },
-    {
-      title: 'Orbit Commerce',
-      type: 'E-commerce Platform',
-      color: 'from-purple-600 to-blue-500',
-      description: 'High-conversion storefront with responsive UX and scalable architecture.'
-    },
-    {
-      title: 'Lumen Labs',
-      type: 'Product Showcase',
-      color: 'from-cyan-500 to-blue-600',
-      description: 'Product-led storytelling with dynamic visuals and modern design system.'
-    }
-  ];
-
-  // ── Loader timing: 2s minimum, then fade out ──────────────────────────────
-  useEffect(() => {
-    const minDisplayTime = 2000; // 2 seconds minimum per spec
-
-    const pfpImg = new Image();
-    let pfpLoaded = false;
-    let minTimePassed = false;
-
-    const tryDismiss = () => {
-      if (pfpLoaded && minTimePassed) {
-        setIsLoading(false);
-      }
-    };
-
-    pfpImg.onload = pfpImg.onerror = () => {
-      pfpLoaded = true;
-      tryDismiss();
-    };
-    pfpImg.src = '/images/profile.jpg';
-    if (pfpImg.complete) pfpLoaded = true;
-
-    const minTimer = setTimeout(() => {
-      minTimePassed = true;
-      tryDismiss();
-    }, minDisplayTime);
-
-    // Hard fallback: dismiss after 6s no matter what
-    const fallback = setTimeout(() => setIsLoading(false), 6000);
-
-    return () => {
-      clearTimeout(minTimer);
-      clearTimeout(fallback);
-    };
-  }, []);
-
-  // ── Loader fade complete callback ─────────────────────────────────────────
-  const onLoaderFadeComplete = useCallback(() => {
-    setLoaderFadeDone(true);
-    document.body.style.overflow = '';
-    // Notify layout that loader is done
-    window.dispatchEvent(new Event('loader-complete'));
-  }, []);
-
-  useEffect(() => {
-    if (isLoading) {
-      document.body.style.overflow = 'hidden';
-    }
-    return () => {
-      document.body.style.overflow = '';
-    };
-  }, [isLoading]);
 
   useEffect(() => {
     const handleScroll = () => {
@@ -968,373 +823,50 @@ export default function Page() {
     const currentIndex = sections.indexOf(currentSectionRef.current);
     if (currentIndex < sections.length - 1) {
       const nextSection = sections[currentIndex + 1];
-      document.getElementById(nextSection)?.scrollIntoView({ behavior: 'smooth' });
+      document.getElementById(nextSection)?.scrollIntoView({ behavior: 'auto' });
     }
   };
 
   const scrollToTop = () => {
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    window.scrollTo({ top: 0, behavior: 'auto' });
   };
 
-  // ── SECTION 4: SVG Glitch frame — continuous burst cycle ───────────────────
+
   useEffect(() => {
-    if (isLoading) return;
-    const wrapper = glitchWrapperRef.current;
-    if (!wrapper) return;
-
-    const svgEl = wrapper.querySelector('.glitch-frame-svg');
-    if (!svgEl) return;
-
-    const cyanCircle = svgEl.querySelector('.frame-cyan');
-    const magentaCircle = svgEl.querySelector('.frame-magenta');
-    const scatterGroup = svgEl.querySelector('.pixel-scatter');
-    if (!cyanCircle || !magentaCircle || !scatterGroup) return;
-
-    const circumference = 2 * Math.PI * 138; // r=138
-
-    // ── Apply idle state ──────────────────────────────────────────────────
-    function applyIdleState() {
-      cyanCircle.setAttribute('transform', 'translate(0,0)');
-      magentaCircle.setAttribute('transform', 'translate(0,0)');
-      cyanCircle.style.opacity = '0.4';
-      magentaCircle.style.opacity = '0.4';
-      cyanCircle.setAttribute('stroke-dasharray', `${circumference}`);
-      cyanCircle.setAttribute('stroke-dashoffset', '0');
-      magentaCircle.setAttribute('stroke-dasharray', `${circumference}`);
-      magentaCircle.setAttribute('stroke-dashoffset', '0');
-      // Remove ghost circle if any
-      const ghost = svgEl.querySelector('.ghost-circle');
-      if (ghost) ghost.remove();
-    }
-
-    // ── Generate random broken dasharray ───────────────────────────────────
-    function randomDashArray() {
-      const parts = [];
-      let remaining = circumference;
-      while (remaining > 10) {
-        const seg = 10 + Math.random() * 80;
-        const gap = 5 + Math.random() * 30;
-        parts.push(Math.min(seg, remaining));
-        remaining -= seg;
-        if (remaining > 0) {
-          parts.push(Math.min(gap, remaining));
-          remaining -= gap;
-        }
-      }
-      if (remaining > 0) parts.push(remaining);
-      return parts.join(' ');
-    }
-
-    // ── Spawn pixel scatter blips ─────────────────────────────────────────
-    function spawnPixelBlips(count) {
-      // Clear old blips
-      while (scatterGroup.firstChild) scatterGroup.removeChild(scatterGroup.firstChild);
-      const colors = ['#00FFFF', '#FF00FF', '#FFFFFF'];
-      for (let i = 0; i < count; i++) {
-        const angle = Math.random() * Math.PI * 2;
-        // Outer scatter 130-165, inner scatter 110-135
-        const isOuter = Math.random() > 0.4;
-        const radius = isOuter ? (130 + Math.random() * 35) : (110 + Math.random() * 25);
-        const x = 150 + Math.cos(angle) * radius;
-        const y = 150 + Math.sin(angle) * radius;
-        const rect = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
-        rect.setAttribute('x', x.toString());
-        rect.setAttribute('y', y.toString());
-        rect.setAttribute('width', (2 + Math.random() * 4).toString());
-        rect.setAttribute('height', (1 + Math.random() * 2).toString());
-        rect.setAttribute('fill', colors[Math.floor(Math.random() * colors.length)]);
-        rect.setAttribute('opacity', (0.6 + Math.random() * 0.4).toString());
-        scatterGroup.appendChild(rect);
-      }
-    }
-
-    // ── Apply glitch burst ────────────────────────────────────────────────
-    function applyGlitchBurst(mode) {
-      const isIntense = mode === 'intense';
-      const maxDx = isIntense ? 16 : 8;
-      const blipCount = isIntense ? (10 + Math.floor(Math.random() * 10)) : (4 + Math.floor(Math.random() * 8));
-
-      // 1. Translate cyan left/right randomly
-      const cyanDx = -maxDx + Math.random() * maxDx * 2;
-      cyanCircle.setAttribute('transform', `translate(${cyanDx},0)`);
-
-      // 2. Translate magenta opposite
-      const magDx = -cyanDx * (0.5 + Math.random() * 0.5);
-      magentaCircle.setAttribute('transform', `translate(${magDx},0)`);
-
-      // 3. Broken dasharray
-      cyanCircle.setAttribute('stroke-dasharray', randomDashArray());
-      cyanCircle.setAttribute('stroke-dashoffset', (Math.random() * 100).toString());
-      magentaCircle.setAttribute('stroke-dasharray', randomDashArray());
-      magentaCircle.setAttribute('stroke-dashoffset', (Math.random() * 100).toString());
-
-      // 4. Pixel scatter
-      spawnPixelBlips(blipCount);
-
-      // 5. Opacity burst
-      cyanCircle.style.opacity = '1.0';
-      magentaCircle.style.opacity = '1.0';
-
-      // 6. Random ghost circle (30% chance)
-      const existingGhost = svgEl.querySelector('.ghost-circle');
-      if (existingGhost) existingGhost.remove();
-      if (Math.random() < 0.3) {
-        const ghost = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
-        ghost.setAttribute('class', 'ghost-circle');
-        ghost.setAttribute('cx', '150');
-        ghost.setAttribute('cy', '150');
-        ghost.setAttribute('r', '140');
-        ghost.setAttribute('fill', 'none');
-        ghost.setAttribute('stroke', '#FFFFFF');
-        ghost.setAttribute('stroke-width', '1.5');
-        ghost.setAttribute('opacity', '0.15');
-        ghost.setAttribute('transform', `scale(${0.98 + Math.random() * 0.04})`);
-        ghost.style.transformOrigin = '150px 150px';
-        svgEl.appendChild(ghost);
-      }
-    }
-
-    // ── Glitch burst cycle ────────────────────────────────────────────────
-    let cycleActive = true;
-    function runGlitchCycle() {
-      if (!cycleActive) return;
-      const isHovering = isHoveringRef.current;
-      const calmDuration = isHovering ? (300 + Math.random() * 300) : (1500 + Math.random() * 1000);
-      const burstDuration = 100 + Math.random() * 200;
-
-      // CALM phase
-      applyIdleState();
-      // During calm, show 0-2 sparse blips
-      spawnPixelBlips(Math.floor(Math.random() * 3));
-
-      glitchCycleRef.current = setTimeout(() => {
-        if (!cycleActive) return;
-        // BURST phase
-        applyGlitchBurst(isHovering ? 'intense' : 'subtle');
-
-        glitchCycleRef.current = setTimeout(() => {
-          runGlitchCycle();
-        }, burstDuration);
-      }, calmDuration);
-    }
-
-    runGlitchCycle();
-
-    // ── Hover handlers ───────────────────────────────────────────────────
-    const handleMouseEnter = () => {
-      isHoveringRef.current = true;
-      wrapper.classList.add('is-glitching');
-    };
-    const handleMouseLeave = () => {
-      isHoveringRef.current = false;
-      wrapper.classList.remove('is-glitching');
-    };
-
-    // ── Mobile tap ───────────────────────────────────────────────────────
-    const handleTouchStart = (e) => {
-      e.preventDefault();
-      isHoveringRef.current = true;
-      wrapper.classList.add('is-glitching');
-      setTimeout(() => {
-        isHoveringRef.current = false;
-        wrapper.classList.remove('is-glitching');
-      }, 1500);
-    };
-
-    wrapper.addEventListener('mouseenter', handleMouseEnter);
-    wrapper.addEventListener('mouseleave', handleMouseLeave);
-    wrapper.addEventListener('touchstart', handleTouchStart, { passive: false });
-
-    return () => {
-      cycleActive = false;
-      clearTimeout(glitchCycleRef.current);
-      wrapper.removeEventListener('mouseenter', handleMouseEnter);
-      wrapper.removeEventListener('mouseleave', handleMouseLeave);
-      wrapper.removeEventListener('touchstart', handleTouchStart);
-    };
-  }, [isLoading]);
-
-  // ── CHANGE 6: Scroll reveal (IntersectionObserver) ─────────────────────────
-  useEffect(() => {
-    if (isLoading) return;
-
-    const EXCLUDED = ['#custom-cursor', 'nav', '.navbar-pill', 'canvas'];
-    const isExcluded = (el) => EXCLUDED.some(sel => el.closest(sel));
-
-    // Target all heading/paragraph/card elements in sections
-    const selectors = [
-      '#home h1, #home h2, #home h3, #home h4, #home p',
-      '#about h1, #about h2, #about h3, #about h4, #about p',
-      '#skills h1, #skills h2, #skills h3, #skills h4, #skills p',
-      '#projects h1, #projects h2, #projects h3, #projects h4, #projects p',
-      '#contact h1, #contact h2, #contact h3, #contact h4, #contact p',
-      '#projects .rounded-\\[2rem\\]',
-      'footer h3, footer h4, footer p, footer a',
-      '#home a, #about a, #skills a, #contact a',
-    ];
-
-    const allElements = [];
-    selectors.forEach(sel => {
-      try {
-        document.querySelectorAll(sel).forEach(el => {
-          if (!isExcluded(el) && !allElements.includes(el)) allElements.push(el);
-        });
-      } catch (_) {}
-    });
-
-    // Apply initial state
-    allElements.forEach(el => {
-      el.classList.add('reveal-init');
-    });
-
-    // Stagger cards within the projects grid
-    const cardEls = document.querySelectorAll('#projects .rounded-\\[2rem\\]');
-    cardEls.forEach((el, i) => {
-      el.style.transitionDelay = `${Math.min(i * 0.1, 0.5)}s`;
-    });
-
-    const observer = new IntersectionObserver((entries) => {
-      entries.forEach(entry => {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches || !window.IntersectionObserver) return;
+    const targets = document.querySelectorAll('#about h2, #skills h2, #projects h2, #contact h2');
+    const observer = new IntersectionObserver(entries => {
+      for (const entry of entries) {
         if (entry.isIntersecting) {
           entry.target.classList.add('reveal-visible');
           observer.unobserve(entry.target);
         }
-      });
-    }, { threshold: 0.15 });
-
-    allElements.forEach(el => observer.observe(el));
-
+      }
+    });
+    targets.forEach(el => { el.classList.add('reveal-init'); observer.observe(el); });
     return () => observer.disconnect();
-  }, [isLoading]);
+  }, []);
 
-  // ── CHANGE 7: 3D tilt on project cards ────────────────────────────────────
-  useEffect(() => {
-    if (isLoading) return;
-
-    const applyTilt = () => {
-      const cards = document.querySelectorAll('#projects .rounded-\\[2rem\\]');
-      cards.forEach(card => {
-        if (card.dataset.tiltInit) return;
-        card.dataset.tiltInit = '1';
-        card.style.position = 'relative';
-        card.style.overflow = 'hidden';
-
-        // Inject shine div
-        const shine = document.createElement('div');
-        shine.className = 'card-shine';
-        card.appendChild(shine);
-
-        // Parent perspective
-        if (card.parentElement) card.parentElement.style.perspective = '1000px';
-
-        card.addEventListener('mouseenter', () => {
-          card.style.transition = 'transform 0.1s ease';
-          card.style.willChange = 'transform';
-        });
-
-        card.addEventListener('mousemove', (e) => {
-          const rect = card.getBoundingClientRect();
-          const x = e.clientX - rect.left;
-          const y = e.clientY - rect.top;
-          const centerX = rect.width / 2;
-          const centerY = rect.height / 2;
-          const rotateX = ((y - centerY) / centerY) * -12;
-          const rotateY = ((x - centerX) / centerX) * 12;
-          card.style.transform = `perspective(1000px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) scale3d(1.02,1.02,1.02)`;
-          shine.style.background = `radial-gradient(circle at ${x}px ${y}px, rgba(255,255,255,0.08) 0%, transparent 70%)`;
-        });
-
-        card.addEventListener('mouseleave', () => {
-          card.style.transition = 'transform 0.5s ease';
-          card.style.transform = 'perspective(1000px) rotateX(0) rotateY(0) scale3d(1,1,1)';
-          shine.style.background = 'none';
-        });
-      });
-    };
-
-    // Small delay to ensure cards are rendered
-    const t = setTimeout(applyTilt, 300);
-    return () => clearTimeout(t);
-  }, [isLoading]);
-
-  const mainPortfolio = (
+  return (
     <div className="min-h-screen w-full">
-      {/* SECTION 2: hero section wrapped in wider glassmorphism card */}
-      <section id="home" className="mx-auto px-4 sm:px-6 md:px-12 pt-24 sm:pt-28 md:pt-32 pb-16 sm:pb-20 min-h-screen flex items-center">
+      <section id="home" className="mx-auto px-4 sm:px-6 md:px-12 pt-24 md:pt-28 pb-16 min-h-screen flex items-center">
         <div className="hero-glass-card">
-          <div className="grid gap-10 md:grid-cols-2 items-center w-full">
-            <div>
-              <h1 className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-bold leading-tight">
-                Hi, I'm{' '}
-                <span className="text-blue-400">Muhammad Ahmed</span>
-              </h1>
-              <p className="mt-4 text-xl sm:text-2xl md:text-3xl font-light text-gray-300 font-display">
-                <Typewriter 
-                  strings={[
-                    'Full-Stack AI Engineer',
-                    'Machine Learning Engineer',
-                    'Data Scientist',
-                    'Backend Engineer',
-                    'Frontend Engineer',
-                    'MLOps Engineer',
-                    'Database Administrator',
-                    'DevOps Engineer',
-                    'AI Solutions Architect',
-                    'Software Engineer',
-                    'Big Data Engineer',
-                    'Computer Vision Engineer',
-                    'NLP Specialist',
-                    'Systems Architect'
-                  ]}
-                  typingSpeed={30}
-                  deletingSpeed={50}
-                  delayBetweenStrings={2000}
-                  cursorColor="#38bdf8"
-                />
+          <div className="hero-layout">
+            <div className="hero-intro">
+              <span className="hero-kicker">Hi, I'm</span>
+              <h1>Muhammad <span>Ahmed</span></h1>
+              <p className="hero-topic" aria-hidden="true">
+                <Typewriter strings={topics} typingSpeed={52} deletingSpeed={28} delayBetweenStrings={2450} />
               </p>
-              <p className="mt-6 text-lg text-gray-400 max-w-xl leading-relaxed">
-                Bridging the gap between intelligent systems and elegant user experiences. I architect scalable full-stack solutions powered by machine learning, transforming complex data into intuitive, production-ready applications that drive real-world impact.
+              <p className="hero-description">
+                I build browser tools and games, from a city you can walk through to an island you can race across. I also experiment with search and machine learning.
               </p>
-              <div className="mt-8">
-                <a
-                  href="#projects"
-                  className="inline-block rounded-full bg-blue-500 text-white px-8 py-4 text-sm font-medium uppercase tracking-widest hover:bg-blue-600 transition-colors"
-                >
-                  View Projects
-                </a>
+              <div className="hero-actions">
+                <a href="#projects">View projects <span aria-hidden="true">↓</span></a>
+                <a href="#contact">Get in touch</a>
               </div>
             </div>
-            {/* SECTION 4: Profile picture with SVG glitch frame */}
-            <div className="flex items-center justify-center">
-              <div className="relative">
-                <div className="absolute inset-0 bg-gradient-to-br from-blue-500/20 to-purple-500/20 blur-3xl" />
-                <div className="glitch-frame-wrapper glitch-pic-container" ref={glitchWrapperRef}>
-                  <img 
-                    src="/images/profile.jpg" 
-                    alt="Muhammad Ahmed" 
-                    className="profile-pic"
-                    width="256"
-                    height="256"
-                    loading="eager"
-                    decoding="async"
-                    fetchpriority="high"
-                    onError={(e) => { e.target.style.display = 'none'; }}
-                  />
-                  {/* Red channel shift overlay for hover */}
-                  <div className="glitch-red-overlay" />
-                  {/* SVG glitch frame overlay */}
-                  <svg className="glitch-frame-svg" viewBox="0 0 300 300" xmlns="http://www.w3.org/2000/svg">
-                    <circle className="frame-cyan" cx="150" cy="150" r="138" 
-                      fill="none" stroke="#00FFFF" strokeWidth="3" 
-                      strokeDasharray="867" strokeDashoffset="0" opacity="0.4" />
-                    <circle className="frame-magenta" cx="150" cy="150" r="138" 
-                      fill="none" stroke="#FF00FF" strokeWidth="3" 
-                      strokeDasharray="867" strokeDashoffset="0" opacity="0.4" />
-                    <g className="pixel-scatter"></g>
-                  </svg>
-                </div>
-              </div>
-            </div>
+            <Portrait />
           </div>
         </div>
       </section>
@@ -1346,20 +878,20 @@ export default function Page() {
               About <span className="text-blue-400">Me</span>
             </h2>
             <p className="mt-6 text-gray-300 leading-relaxed text-lg">
-              I'm a software engineer specializing in the intersection of artificial intelligence and modern web development. With a BS in Data Science from KFUEIT, based in Pakistan, I craft end-to-end solutions that leverage machine learning algorithms, real-time data processing, and cutting-edge frontend technologies.
+              My background is in data science at KFUEIT in Pakistan. I like making things you can explore. Repo City started with a question. What would a codebase look like if you could walk through it?
             </p>
             <p className="mt-4 text-gray-400 leading-relaxed">
-              From designing neural networks to building responsive React interfaces, I bring a holistic approach to software development. My work spans predictive analytics, computer vision applications, RESTful microservices, and cloud-native architectures—all unified by a commitment to clean code, scalability, and measurable business outcomes.
+              In Retrieval Lab I compare search methods on the same queries. In ReliaBench I test whether changing a question’s wording changes a model’s answer. Both projects make it easier to see where a method breaks down.
             </p>
             <div className="mt-8 flex flex-wrap gap-3">
               <a href="#skills" className="rounded-2xl border border-blue-500/30 bg-blue-500/10 px-5 py-3 hover:bg-blue-500/20 hover:border-blue-500/50 transition-all duration-300 cursor-pointer group">
                 <span className="text-sm font-medium text-blue-400 group-hover:text-blue-300">Data Science</span>
               </a>
               <a href="#skills" className="rounded-2xl border border-purple-500/30 bg-purple-500/10 px-5 py-3 hover:bg-purple-500/20 hover:border-purple-500/50 transition-all duration-300 cursor-pointer group">
-                <span className="text-sm font-medium text-purple-400 group-hover:text-purple-300">ML Engineering</span>
+                <span className="text-sm font-medium text-purple-400 group-hover:text-purple-300">Machine Learning</span>
               </a>
               <a href="#skills" className="rounded-2xl border border-cyan-500/30 bg-cyan-500/10 px-5 py-3 hover:bg-cyan-500/20 hover:border-cyan-500/50 transition-all duration-300 cursor-pointer group">
-                <span className="text-sm font-medium text-cyan-400 group-hover:text-cyan-300">Full-Stack Dev</span>
+                <span className="text-sm font-medium text-cyan-400 group-hover:text-cyan-300">Web Graphics</span>
               </a>
               <a href="#skills" className="rounded-2xl border border-green-500/30 bg-green-500/10 px-5 py-3 hover:bg-green-500/20 hover:border-green-500/50 transition-all duration-300 cursor-pointer group">
                 <span className="text-sm font-medium text-green-400 group-hover:text-green-300">API Development</span>
@@ -1368,7 +900,7 @@ export default function Page() {
                 <span className="text-sm font-medium text-pink-400 group-hover:text-pink-300">Deep Learning</span>
               </a>
               <a href="#skills" className="rounded-2xl border border-orange-500/30 bg-orange-500/10 px-5 py-3 hover:bg-orange-500/20 hover:border-orange-500/50 transition-all duration-300 cursor-pointer group">
-                <span className="text-sm font-medium text-orange-400 group-hover:text-orange-300">Cloud Architecture</span>
+                <span className="text-sm font-medium text-orange-400 group-hover:text-orange-300">Audio Analysis</span>
               </a>
             </div>
           </div>
@@ -1379,42 +911,21 @@ export default function Page() {
                 <div className="h-3 w-3 rounded-full bg-yellow-500"></div>
                 <div className="h-3 w-3 rounded-full bg-green-500"></div>
               </div>
-              <span className="ml-4 text-xs text-gray-400">developer.js</span>
+              <span className="ml-4 text-xs text-gray-400">projects.js</span>
             </div>
-            <div className="p-4 sm:p-6 font-mono text-xs sm:text-sm overflow-x-auto">
-              <div className="text-gray-500"><span className="text-purple-400">class</span> <span className="text-blue-400">SoftwareEngineer</span> {'{'}</div>
-              <div className="ml-4 text-gray-400"><span className="text-purple-400">constructor</span>() {'{'}</div>
-              <div className="ml-8 text-gray-500"><span className="text-cyan-400">this</span>.name = <span className="text-green-400">"Muhammad Ahmed"</span>;</div>
-              <div className="ml-8 text-gray-500"><span className="text-cyan-400">this</span>.role = <span className="text-green-400">"AI Architect & Full-Stack Developer"</span>;</div>
-              <div className="ml-8 text-gray-500"><span className="text-cyan-400">this</span>.location = <span className="text-green-400">"Gulshan-e-Ravi, RYK, Punjab, Pakistan"</span>;</div>
-              <div className="ml-8 text-gray-500"><span className="text-cyan-400">this</span>.experience = <span className="text-orange-400">3</span>; <span className="text-gray-600">// years</span></div>
-              <div className="ml-8 text-gray-500"><span className="text-cyan-400">this</span>.passion = <span className="text-pink-400">Infinity</span>;</div>
-              <div className="ml-8 text-gray-500"><span className="text-cyan-400">this</span>.skills = {'{'}</div>
-              <div className="ml-12 text-gray-500">backend: [<span className="text-green-400">"Python"</span>, <span className="text-green-400">"Node.js"</span>, <span className="text-green-400">"FastAPI"</span>, <span className="text-green-400">"Express.js"</span>],</div>
-              <div className="ml-12 text-gray-500">frontend: [<span className="text-green-400">"React"</span>, <span className="text-green-400">"TypeScript"</span>, <span className="text-green-400">"Tailwind"</span>, <span className="text-green-400">"Next.js"</span>],</div>
-              <div className="ml-12 text-gray-500">ai: [<span className="text-green-400">"TensorFlow"</span>, <span className="text-green-400">"PyTorch"</span>, <span className="text-green-400">"Scikit-learn"</span>, <span className="text-green-400">"OpenCV"</span>],</div>
-              <div className="ml-12 text-gray-500">databases: [<span className="text-green-400">"MongoDB"</span>, <span className="text-green-400">"PostgreSQL"</span>, <span className="text-green-400">"Redis"</span>, <span className="text-green-400">"Firebase"</span>],</div>
-              <div className="ml-12 text-gray-500">devOps: [<span className="text-green-400">"Docker"</span>, <span className="text-green-400">"Git"</span>, <span className="text-green-400">"CI/CD"</span>, <span className="text-green-400">"AWS"</span>],</div>
-              <div className="ml-12 text-gray-500">tools: [<span className="text-green-400">"VS Code"</span>, <span className="text-green-400">"Jupyter"</span>, <span className="text-green-400">"Postman"</span>, <span className="text-green-400">"Figma"</span>]</div>
-              <div className="ml-8 text-gray-500">{'}'};</div>
-              <div className="ml-8 text-gray-500"><span className="text-cyan-400">this</span>.currentFocus = [</div>
-              <div className="ml-12 text-gray-500"><span className="text-green-400">"Large Language Models"</span>,</div>
-              <div className="ml-12 text-gray-500"><span className="text-green-400">"Microservices Architecture"</span>,</div>
-              <div className="ml-12 text-gray-500"><span className="text-green-400">"Real-time Data Processing"</span></div>
-              <div className="ml-8 text-gray-500">];</div>
-              <div className="ml-4 text-gray-400">{'}'}</div>
-              <div className="ml-4 text-gray-400"></div>
-              <div className="ml-4 text-gray-400"><span className="text-purple-400">async</span> <span className="text-yellow-400">buildSolutions</span>() {'{'}</div>
-              <div className="ml-8 text-gray-500"><span className="text-purple-400">const</span> ideas = <span className="text-purple-400">await</span> <span className="text-cyan-400">this</span>.<span className="text-yellow-400">brainstorm</span>();</div>
-              <div className="ml-8 text-gray-500"><span className="text-purple-400">const</span> code = <span className="text-cyan-400">this</span>.<span className="text-yellow-400">implement</span>(ideas);</div>
-              <div className="ml-8 text-gray-500"><span className="text-purple-400">return</span> <span className="text-cyan-400">this</span>.<span className="text-yellow-400">deploy</span>(code).<span className="text-yellow-400">withImpact</span>();</div>
-              <div className="ml-4 text-gray-400">{'}'}</div>
-              <div className="ml-4 text-gray-400"></div>
-              <div className="ml-4 text-gray-400"><span className="text-yellow-400">getMotivation</span>() {'{'}</div>
-              <div className="ml-8 text-gray-500"><span className="text-purple-400">return</span> <span className="text-green-400">"Turning complex problems into elegant solutions"</span>;</div>
-              <div className="ml-4 text-gray-400">{'}'}</div>
-              <div className="text-gray-500">{'}'}</div>
-            </div>
+            <pre className="about-code"><code><span className="text-purple-300">const</span> <span className="text-sky-300">interests</span> = {'{'}{'\n'}
+              {Object.entries({
+                graphics: 'Repo City, Seven Days',
+                games: 'Tinyworld',
+                audio: 'Pitchline',
+                research: 'Retrieval Lab, ReliaBench',
+                tools: 'Filebox, MeshDiet',
+                surveys: 'Pollstack',
+              }).map(([key, value]) => (
+                <span key={key}>{'  '}{key}: <span className="text-emerald-300">"{value}"</span>,{'\n'}</span>
+              ))}
+              {'};'}
+            </code></pre>
           </div>
         </div>
       </section>
@@ -1424,7 +935,7 @@ export default function Page() {
           <p className="text-xs uppercase tracking-widest text-blue-400">Core Technologies</p>
           <h2 className="mt-3 text-4xl md:text-5xl font-bold tracking-tighter">Main Tech Stack</h2>
           <p className="mt-4 text-gray-400 max-w-2xl mx-auto">
-            My primary toolkit for building powerful, modern applications from concept to deployment.
+            Drag the bubbles to explore the tools I use across my projects.
           </p>
         </div>
 
@@ -1434,7 +945,7 @@ export default function Page() {
             ref={techStackContainerRef}
             className="order-1 rounded-3xl border border-white/10 bg-gradient-to-br from-slate-800/50 to-slate-900/80 backdrop-blur-xl p-4 sm:p-6 md:p-8 relative overflow-hidden h-full"
           >
-            <PhysicsBubbleContainer containerRef={techStackContainerRef} isLoading={isLoading} />
+            <PhysicsBubbleContainer containerRef={techStackContainerRef} />
           </div>
 
           {/* Right Side - Skills Block */}
@@ -1533,49 +1044,7 @@ export default function Page() {
         </div>
       </section>
 
-      <section id="projects" className="mx-auto max-w-7xl px-4 sm:px-6 md:px-20 py-16 sm:py-20">
-        <div className="text-center">
-          <p className="text-xs uppercase tracking-widest text-blue-400">Selected Work</p>
-          <h2 className="mt-3 text-4xl md:text-5xl font-bold tracking-tighter">Projects</h2>
-          <p className="mt-4 text-gray-400 max-w-2xl mx-auto">
-            A mix of product launches, interactive websites, and visual experiments designed to elevate digital presence.
-          </p>
-        </div>
-        <div className="mt-10 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-          {projects.map((project) => {
-            if (project.title === 'Myo AI') {
-              return <MyoAICard key={project.title} project={project} />;
-            }
-            // Standard card for other projects
-            return (
-              <div
-                key={project.title}
-                className="rounded-[2rem] border border-white/10 bg-white/5 p-6 backdrop-blur-xl flex flex-col h-[340px] transition-all hover:border-blue-500/60"
-                style={{ minHeight: 320, transition: 'all 0.3s cubic-bezier(.4,2,.6,1)' }}
-              >
-                {project.image && (
-                  <img src={project.image} alt={project.title + ' screenshot'} className="h-48 w-full object-cover rounded-2xl mb-4 border border-cyan-400/40 shadow" />
-                )}
-                <h3 className="text-2xl font-bold tracking-tight mt-2">{project.title}</h3>
-                <p className="mt-2 text-sm uppercase tracking-widest text-gray-400">{project.type}</p>
-                <div className="mt-4 text-gray-400 text-sm leading-relaxed line-clamp-2">{typeof project.description === 'string' ? project.description : ''}</div>
-                <div className="mt-6 flex gap-3">
-                  {project.github && (
-                    <a href={project.github} target="_blank" rel="noopener noreferrer" className="inline-block px-5 py-2 rounded-full border border-blue-500 text-blue-500 font-semibold text-xs uppercase tracking-widest hover:bg-blue-500 hover:text-white transition-colors shadow">
-                      View on GitHub
-                    </a>
-                  )}
-                  {project.live && (
-                    <a href={project.live} target="_blank" rel="noopener noreferrer" className="inline-block px-5 py-2 rounded-full bg-blue-500 text-white font-semibold text-xs uppercase tracking-widest hover:bg-blue-600 transition-colors shadow">
-                      Live Demo
-                    </a>
-                  )}
-                </div>
-              </div>
-            );
-          })}
-        </div>
-      </section>
+      <ProjectGallery />
 
       <section id="contact" className="mx-auto max-w-7xl px-4 sm:px-6 md:px-20 py-12">
         <div className="relative rounded-[2rem] border border-white/10 bg-gradient-to-br from-slate-900/80 via-[#1a1030]/80 to-slate-950/90 p-6 md:p-8 backdrop-blur-xl overflow-hidden">
@@ -1589,7 +1058,7 @@ export default function Page() {
             <div className="flex flex-col justify-start">
               <h2 className="text-3xl md:text-4xl font-bold tracking-tight mb-6">Get in Touch</h2>
               <p className="text-gray-400 mb-8">
-                Have a project in mind or want to collaborate? I'd love to hear from you. Reach out and let's create something amazing together.
+                Have a project in mind or a question about my work? Send me an email.
               </p>
               
               <div className="space-y-6">
@@ -1614,12 +1083,6 @@ export default function Page() {
                       </svg>
                       GitHub
                     </a>
-                    <a href="#" className="text-gray-300 hover:text-white transition-colors text-sm flex items-center gap-2">
-                      <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
-                        <path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/>
-                      </svg>
-                      LinkedIn
-                    </a>
                   </div>
                 </div>
               </div>
@@ -1633,12 +1096,12 @@ export default function Page() {
                   <div className="h-3 w-3 rounded-full bg-yellow-500" />
                   <div className="h-3 w-3 rounded-full bg-green-500" />
                 </div>
-                <span className="ml-3">contact.exe</span>
+                <span className="ml-3">Contact</span>
               </div>
 
-              <form className="p-4 md:p-6 space-y-4">
+              <form onSubmit={composeEmail} className="p-4 md:p-6 space-y-4">
                 <div className="flex items-center gap-2 text-purple-200 text-xs">
-                  <p className="uppercase tracking-[0.2em]">Send a message</p>
+                  <p className="uppercase tracking-[0.2em]">Draft a message</p>
                 </div>
 
                 <label className="space-y-2 block">
@@ -1647,7 +1110,7 @@ export default function Page() {
                     className="w-full border-b border-white/20 bg-transparent py-1.5 text-sm text-white placeholder-gray-500 focus:outline-none focus:border-cyan-300"
                     placeholder="Your name"
                     type="text"
-                    name="name"
+                    name="name" required maxLength={100}
                   />
                 </label>
 
@@ -1657,7 +1120,7 @@ export default function Page() {
                     className="w-full border-b border-white/20 bg-transparent py-1.5 text-sm text-white placeholder-gray-500 focus:outline-none focus:border-cyan-300"
                     placeholder="Your email"
                     type="email"
-                    name="email"
+                    name="email" required
                   />
                 </label>
 
@@ -1667,7 +1130,7 @@ export default function Page() {
                     className="w-full border-b border-white/20 bg-transparent py-1.5 text-sm text-white placeholder-gray-500 focus:outline-none focus:border-cyan-300 resize-none"
                     placeholder="Your message"
                     rows="2"
-                    name="message"
+                    name="message" required maxLength={1200}
                   />
                 </label>
 
@@ -1675,7 +1138,7 @@ export default function Page() {
                   type="submit"
                   className="w-full inline-flex items-center justify-center gap-2 rounded-2xl border border-cyan-400/60 bg-cyan-500/10 px-4 py-2.5 text-xs font-semibold uppercase tracking-[0.3em] text-cyan-300 hover:bg-cyan-500/20 transition-colors"
                 >
-                  Send
+                  Open email app
                 </button>
               </form>
             </div>
@@ -1706,8 +1169,7 @@ export default function Page() {
               <h4 className="text-sm font-semibold uppercase tracking-widest text-blue-400 mb-3">Navigation</h4>
               <div className="flex flex-col gap-2">
                 <a href="#contact" className="text-sm text-gray-400 hover:text-white transition-colors">Contact</a>
-                <a href="/resume.pdf" className="text-sm text-gray-400 hover:text-white transition-colors">Resume</a>
-                <a href="#" className="text-sm text-gray-400 hover:text-white transition-colors">Blog</a>
+                <Link to="/resume" className="text-sm text-gray-400 hover:text-white transition-colors">Resume</Link>
               </div>
             </div>
 
@@ -1716,7 +1178,6 @@ export default function Page() {
               <div className="flex flex-col gap-2">
                 <a href="https://github.com/4hmed-n" target="_blank" rel="noopener noreferrer" className="text-sm text-gray-400 hover:text-white transition-colors">GitHub</a>
                 <a href="mailto:ahmednuman3044@gmail.com" className="text-sm text-gray-400 hover:text-white transition-colors">Email</a>
-                <a href="#" className="text-sm text-gray-400 hover:text-white transition-colors">LinkedIn</a>
               </div>
             </div>
           </div>
@@ -1730,9 +1191,9 @@ export default function Page() {
       </footer>
 
       {/* Scroll to Next Section Arrow - Fixed at bottom middle */}
-      {currentSection !== 'contact' && (
+      {!showScrollTop && currentSection === 'home' && (
         <button
-          onClick={scrollToNextSection}
+          aria-label="Next section" onClick={scrollToNextSection}
           className="fixed bottom-8 left-1/2 -translate-x-1/2 z-50 text-white hover:text-sky-400 transition-colors duration-300"
         >
           <svg className="w-6 h-6 animate-bounce" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -1753,27 +1214,6 @@ export default function Page() {
           </svg>
         </button>
       )}
-      {/* Vortex/Kamui animations removed — replaced by glitch frame (Change 4) */}
     </div>
-  );
-
-  // Render loader as overlay on top of content (content starts hidden)
-  return (
-    <>
-      {/* Loader overlay — always on top, fades out when isLoading becomes false */}
-      {!loaderFadeDone && (
-        <LoadingScreen
-          onFadeComplete={onLoaderFadeComplete}
-          {...(!isLoading ? { triggerFade: true } : {})}
-        />
-      )}
-      {/* Main content — starts hidden, revealed after loader fade */}
-      <div
-        className={loaderFadeDone ? 'site-content-visible' : 'site-content-hidden'}
-        style={{ minHeight: '100vh' }}
-      >
-        {mainPortfolio}
-      </div>
-    </>
   );
 }
