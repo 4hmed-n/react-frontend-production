@@ -1,0 +1,73 @@
+.resume-page {padding:110px 12px 40px}
+.cv {
+  display:grid;
+  grid-template-columns:34% minmax(0,1fr);
+  grid-template-rows:auto 1fr;
+  grid-template-areas:"side intro" "side body";
+  max-width:900px;
+  margin:auto;
+  background:white;
+  color:#334155;
+  font-size:14px;
+  line-height:1.45;
+  box-shadow:0 12px 50px #0005;
+}
+.cv header {grid-area:intro;margin:28px 30px 0;padding-bottom:18px;border-bottom:4px solid #1e293b}
+.cv h1,.cv h2,.cv h3 {line-height:1.2;font-weight:700;color:#0f172a}
+.cv h1 {font-size:36px}
+.cv .cv-focus {font-weight:600;font-size:16px;color:#08758d;margin:6px 0 10px}
+.cv h2 {font-size:17px;text-transform:uppercase;letter-spacing:.035em;margin-bottom:10px}
+.cv h3 {font-size:16px}
+.cv a:hover,.cv a:focus-visible {text-decoration:underline}
+.cv aside {
+  grid-area:side;background:#0f2230;color:#e2e8f0;border-right:4px solid #22d3ee;
+  padding:28px 22px;font-size:13px;overflow-wrap:anywhere;
+  display:flex;flex-direction:column;gap:22px;justify-content:space-between;
+}
+.cv aside img {border-radius:50%;border:4px solid #67e8f9}
+.cv aside h2 {font-size:13px;letter-spacing:.14em;color:#67e8f9}
+.cv aside h3 {color:#fff;font-size:14px;margin-bottom:7px}
+.cv address {display:grid;gap:5px;font-style:normal}
+.cv address a:last-child {color:#67e8f9;text-decoration:underline}
+.cv-skills + .cv-skills {margin-top:15px}
+.cv-skills ul {display:flex;flex-wrap:wrap;gap:5px}
+.cv-skills li {padding:3px 7px;border-radius:5px;border:1px solid #ffffff22;background:#ffffff0d}
+.cv-language {display:flex;justify-content:space-between;flex-wrap:wrap;gap:4px;margin-top:4px}
+.cv-body {grid-area:body;padding:20px 30px 28px;display:flex;flex-direction:column;gap:20px;justify-content:space-between}
+.cv-body h2 {border-bottom:2px solid #06b6d4;padding-bottom:5px}
+.cv-body strong,.cv-row>a {font-size:13px;color:#08758d;font-weight:600}
+.cv-body ul {list-style:disc;padding-left:16px;margin-top:5px}
+.cv-body li::marker {color:#0891b2}
+.cv-row {display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:4px}
+.cv-row span {background:#f1f5f9;border-radius:20px;padding:2px 8px;font-size:12px}
+.cv-row>a {text-decoration:underline;text-underline-offset:2px}
+.cv-project + .cv-project {margin-top:12px}
+.cv-certs {display:grid;grid-template-columns:1fr 1fr;gap:5px 22px}
+@media screen and (max-width:760px) {
+  .cv {display:flex;flex-direction:column;font-size:15px}
+  .cv header {margin:22px 18px 0}
+  .cv h1 {font-size:clamp(26px,7vw,34px)}
+  .cv-body {padding:20px 18px;gap:24px}
+  .cv aside {order:1;border-right:0;border-top:4px solid #22d3ee;font-size:14px}
+  .cv-certs {grid-template-columns:1fr}
+  .cv-project + .cv-project {margin-top:18px}
+}
+@media print {
+  @page {size:A4;margin:0}
+  body:has(.cv),body:has(.cv) #root>div {background:white;min-height:0}
+  body:has(.cv) #root>div>:not(main),body:has(.cv) #custom-cursor,#boot {display:none!important}
+  .resume-page {padding:0}
+  .cv {
+    print-color-adjust:exact;-webkit-print-color-adjust:exact;
+    box-shadow:none;min-height:296.8mm;font:14px/1.34 Arial,sans-serif;
+  }
+  .cv h1,.cv h2,.cv h3 {font-family:Arial,sans-serif}
+  .cv header {margin:24px 24px 0;padding-bottom:12px}
+  .cv h1 {font-size:32px}
+  .cv .cv-focus {font-size:15px}
+  .cv aside {padding:24px 19px;font-size:13px;gap:15px}
+  .cv-skills li {padding:3px 6px}
+  .cv-body {padding:16px 24px 24px;gap:14px}
+  .cv h2 {margin-bottom:8px}
+  .cv-project + .cv-project {margin-top:9px}
+}

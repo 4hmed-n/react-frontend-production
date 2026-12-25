@@ -53,70 +53,9 @@ export default function Layout({ children }) {
   const [isScrolled, setIsScrolled] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [isMobileSocialOpen, setIsMobileSocialOpen] = useState(false);
-  const [downloading, setDownloading] = useState(false);
   const location = useLocation();
 
   const isResumePage = location.pathname === '/resume';
-
-  const handleDownloadPDF = async () => {
-    // Get all resume content
-    const resumeElement = document.querySelector('[data-resume-root]');
-    if (!resumeElement) return;
-
-    // Clone resume and force desktop layout for PDF capture
-    const clone = resumeElement.cloneNode(true);
-    clone.classList.add('resume-print');
-    clone.style.width = '850px';
-    clone.style.maxWidth = '980px';
-    clone.style.position = 'fixed';
-    clone.style.left = '-9999px';
-    clone.style.top = '0';
-    clone.style.boxShadow = 'none';
-    document.body.appendChild(clone);
-
-    clone.style.transform = 'none';
-    setDownloading(true);
-    try {
-      const [{ default: html2canvas }, { jsPDF }] = await Promise.all([
-        import('html2canvas'), import('jspdf')
-      ]);
-      await document.fonts.ready;
-      const rect = clone.getBoundingClientRect();
-      const canvas = await html2canvas(clone, {
-        scale: 2,
-        useCORS: true,
-        logging: false,
-        backgroundColor: '#ffffff',
-        width: rect.width,
-        height: rect.height,
-        windowWidth: rect.width,
-        windowHeight: rect.height,
-        scrollX: 0,
-        scrollY: 0
-      });
-
-      const imgData = canvas.toDataURL('image/png');
-      const pdf = new jsPDF({
-        orientation: 'portrait',
-        unit: 'px',
-        format: [rect.width, rect.height]
-      });
-
-      pdf.addImage(imgData, 'PNG', 0, 0, rect.width, rect.height, undefined, 'FAST');
-
-      pdf.save('Muhammad_Ahmed_Resume.pdf');
-
-    } catch (error) {
-      console.error('PDF export failed', error);
-      window.alert('Could not export your résumé. Please try again.');
-    } finally {
-      setDownloading(false);
-      if (clone && clone.parentNode) {
-        clone.parentNode.removeChild(clone);
-      }
-    }
-  };
-
 
   useEffect(() => {
     document.title = isResumePage ? 'Muhammad Ahmed | Résumé' : 'Muhammad Ahmed | Portfolio';
@@ -225,15 +164,15 @@ export default function Layout({ children }) {
               <Link to="/#home" className="text-sm lg:text-lg font-bold tracking-tighter uppercase font-display">
                 Muhammad Ahmed
               </Link>
-              <button
-                onClick={handleDownloadPDF} disabled={downloading}
-                className="inline-flex items-center rounded-full bg-gradient-to-r from-yellow-500/20 to-orange-500/20 border border-yellow-400/40 px-4 md:px-5 py-2 text-[10px] md:text-xs uppercase tracking-widest text-yellow-200 hover:from-yellow-500/30 hover:to-orange-500/30 hover:border-yellow-400/70 hover:text-yellow-300 transition-all duration-300"
+              <a
+                href="/resume.pdf" download="Muhammad_Ahmed_Resume.pdf"
+                className="inline-flex items-center rounded-full bg-gradient-to-r from-yellow-500/20 to-orange-500/20 border border-yellow-400/40 shrink-0 whitespace-nowrap px-2 sm:px-4 md:px-5 py-2 text-[10px] md:text-xs uppercase tracking-widest text-yellow-200 hover:from-yellow-500/30 hover:to-orange-500/30 hover:border-yellow-400/70 hover:text-yellow-300 transition-all duration-300"
               >
                 <svg className="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
                 </svg>
-                {downloading ? 'Preparing…' : 'Download PDF'}
-              </button>
+                Download PDF
+              </a>
             </div>
           </div>
         ) : (
